@@ -14,6 +14,7 @@ import (
 	"notifications-service/repository"
 
 	notificationspb "stashr/proto/notifications"
+	"stashr/proto/resilience"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
@@ -51,9 +52,9 @@ func main() {
 		log.Fatalf("Failed to listen on :%s: %v", port, err)
 	}
 
-	srv := grpc.NewServer(
+	srv := grpc.NewServer(append(resilience.ServerOptions(),
 		grpc.ChainUnaryInterceptor(middleware.AuthUnaryInterceptor([]byte(jwtSecret))),
-	)
+	)...)
 	notificationspb.RegisterNotificationServiceServer(srv, handler.NewNotificationHandler(repo))
 
 	reflection.Register(srv)

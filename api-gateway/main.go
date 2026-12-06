@@ -12,14 +12,13 @@ import (
 	"syscall"
 	"time"
 
+	notificationspb "stashr/proto/notifications"
+	"stashr/proto/resilience"
 	storagepb "stashr/proto/storage"
 	userspb "stashr/proto/users"
-	notificationspb "stashr/proto/notifications"
 
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"golang.org/x/time/rate"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
@@ -47,25 +46,25 @@ func main() {
 	}
 	cfg := loadConfig()
 
-	usersConn, err := grpc.NewClient(usersAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	usersConn, err := resilience.NewClient(usersAddr, cfg.GRPC)
 	if err != nil {
 		log.Fatalf("Failed to create users-service gRPC client (%s): %v", usersAddr, err)
 	}
 	defer usersConn.Close()
 
-	storageConn, err := grpc.NewClient(storageAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	storageConn, err := resilience.NewClient(storageAddr, cfg.GRPC)
 	if err != nil {
 		log.Fatalf("Failed to create storage-service gRPC client (%s): %v", storageAddr, err)
 	}
 	defer storageConn.Close()
 
-	notificationsConn, err := grpc.NewClient(notificationsAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	notificationsConn, err := resilience.NewClient(notificationsAddr, cfg.GRPC)
 	if err != nil {
 		log.Fatalf("Failed to create notifications-service gRPC client (%s): %v", notificationsAddr, err)
 	}
 	defer notificationsConn.Close()
 
-	runtime.DefaultContextTimeout = 15 * time.Second
+	runtime.DefaultContextTimeout = cfg.GRPC.RequestTimeout
 
 	gw := runtime.NewServeMux(
 		runtime.WithMarshalerOption(runtime.MIMEWildcard, &runtime.JSONPb{
