@@ -13,12 +13,12 @@ import (
 	"syscall"
 	"time"
 
+	"stashr/proto/resilience"
 	storagepb "stashr/proto/storage"
 
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/reflection"
 )
 
@@ -73,7 +73,7 @@ func main() {
 	}
 	log.Printf("Storage service connected to object store %s (bucket %q)", objEndpoint, objBucket)
 
-	usersConn, err := grpc.NewClient(usersAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	usersConn, err := resilience.NewClient(usersAddr, cfg.GRPC)
 	if err != nil {
 		log.Fatalf("Failed to create users-service gRPC client (%s): %v", usersAddr, err)
 	}
@@ -96,10 +96,10 @@ func main() {
 		log.Fatalf("Failed to listen on :%s: %v", port, err)
 	}
 
-	srv := grpc.NewServer(
+	srv := grpc.NewServer(append(resilience.ServerOptions(),
 		grpc.ChainUnaryInterceptor(middleware.AuthUnaryInterceptor([]byte(jwtSecret))),
 		grpc.ChainStreamInterceptor(middleware.AuthStreamInterceptor([]byte(jwtSecret))),
-	)
+	)...)
 	storagepb.RegisterStorageServiceServer(srv, handler.NewStorageServer(folderHandler, fileHandler)) // generated in storage_service_grpc.pb.go
 
 	reflection.Register(srv)

@@ -3,7 +3,6 @@ package service
 import (
 	"context"
 	"log"
-	"time"
 
 	userspb "stashr/proto/users"
 
@@ -20,19 +19,15 @@ type Quota struct {
 }
 
 type QuotaClient struct {
-	client  userspb.QuotaServiceClient
-	timeout time.Duration
+	client userspb.QuotaServiceClient
 }
 
 func NewQuotaClient(conn grpc.ClientConnInterface) *QuotaClient {
-	return &QuotaClient{client: userspb.NewQuotaServiceClient(conn), timeout: 5 * time.Second}
+	return &QuotaClient{client: userspb.NewQuotaServiceClient(conn)}
 }
 
 func (c *QuotaClient) Get(ctx context.Context) (Quota, error) {
-	ctx, cancel := c.call(ctx)
-	defer cancel()
-
-	resp, err := c.client.GetQuota(ctx, &userspb.GetQuotaRequest{})
+	resp, err := c.client.GetQuota(withAuth(ctx), &userspb.GetQuotaRequest{})
 	if err != nil {
 		return Quota{}, err
 	}
@@ -40,10 +35,7 @@ func (c *QuotaClient) Get(ctx context.Context) (Quota, error) {
 }
 
 func (c *QuotaClient) Reserve(ctx context.Context, sizeBytes int64) (Quota, error) {
-	ctx, cancel := c.call(ctx)
-	defer cancel()
-
-	resp, err := c.client.ReserveQuota(ctx, &userspb.ReserveQuotaRequest{SizeBytes: sizeBytes})
+	resp, err := c.client.ReserveQuota(withAuth(ctx), &userspb.ReserveQuotaRequest{SizeBytes: sizeBytes})
 	if err != nil {
 		return Quota{}, err
 	}
@@ -52,21 +44,19 @@ func (c *QuotaClient) Reserve(ctx context.Context, sizeBytes int64) (Quota, erro
 
 // Must also work when the request was cancelled, which is when rollbacks happen.
 func (c *QuotaClient) Release(ctx context.Context, sizeBytes int64) {
-	ctx, cancel := c.call(context.WithoutCancel(ctx))
-	defer cancel()
-
+	ctx = withAuth(context.WithoutCancel(ctx))
 	if _, err := c.client.ReleaseQuota(ctx, &userspb.ReleaseQuotaRequest{SizeBytes: sizeBytes}); err != nil {
 		log.Printf("WARNING: could not release %d reserved quota bytes (quota stays reserved): %v", sizeBytes, err)
 	}
 }
 
-func (c *QuotaClient) call(ctx context.Context) (context.Context, context.CancelFunc) {
+func withAuth(ctx context.Context) context.Context {
 	if md, ok := metadata.FromIncomingContext(ctx); ok {
 		if auth := md.Get("authorization"); len(auth) > 0 {
 			ctx = metadata.AppendToOutgoingContext(ctx, "authorization", auth[0])
 		}
 	}
-	return context.WithTimeout(ctx, c.timeout)
+	return ctx
 }
 
 func fromProto(r *userspb.QuotaResponse) Quota {

@@ -4,15 +4,18 @@ import (
 	"log"
 	"os"
 
+	"stashr/proto/resilience"
+
 	"gopkg.in/yaml.v3"
 )
 
 type config struct {
-	MaxUploadBytes int64 `yaml:"max_upload_bytes"`
+	MaxUploadBytes int64             `yaml:"max_upload_bytes"`
+	GRPC           resilience.Config `yaml:",inline"`
 }
 
 func loadConfig() config {
-	cfg := config{MaxUploadBytes: 200 << 20}
+	cfg := config{MaxUploadBytes: 200 << 20, GRPC: resilience.DefaultConfig()}
 
 	path := envOr("CONFIG_PATH", "config.yaml")
 	b, err := os.ReadFile(path)
@@ -24,6 +27,9 @@ func loadConfig() config {
 	}
 	if cfg.MaxUploadBytes <= 0 {
 		log.Fatal("max_upload_bytes must be positive")
+	}
+	if err := cfg.GRPC.Validate(); err != nil {
+		log.Fatal(err)
 	}
 	return cfg
 }

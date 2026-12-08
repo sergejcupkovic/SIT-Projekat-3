@@ -15,6 +15,7 @@ import (
 	"users-service/repository"
 	"users-service/service"
 
+	"stashr/proto/resilience"
 	userspb "stashr/proto/users"
 
 	"go.mongodb.org/mongo-driver/mongo"
@@ -87,7 +88,7 @@ func main() {
 		log.Fatalf("Failed to listen on :%s: %v", cfg.Port, err)
 	}
 
-	srv := grpc.NewServer()
+	srv := grpc.NewServer(resilience.ServerOptions()...)
 	userspb.RegisterUsersServiceServer(srv, userHandler) // generated in users_service_grpc.pb.go
 
 	userspb.RegisterQuotaRequestServiceServer(srv, handler.NewQuotaRequestHandler(quotaRequestRepo, userRepo))
