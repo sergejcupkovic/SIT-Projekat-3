@@ -89,7 +89,7 @@ func main() {
 	}
 
 	srv := grpc.NewServer(resilience.ServerOptions()...)
-	userspb.RegisterUsersServiceServer(srv, userHandler) // generated in users_service_grpc.pb.go
+	userspb.RegisterUsersServiceServer(srv, userHandler)
 
 	userspb.RegisterQuotaRequestServiceServer(srv, handler.NewQuotaRequestHandler(quotaRequestRepo, userRepo))
 

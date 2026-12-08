@@ -73,7 +73,10 @@ func main() {
 	}
 	log.Printf("Storage service connected to object store %s (bucket %q)", objEndpoint, objBucket)
 
-	usersConn, err := resilience.NewClient(usersAddr, cfg.GRPC)
+	// Shorter than the gateway's timeout, so we can still answer when users-service does not.
+	usersGRPC := cfg.GRPC
+	usersGRPC.RequestTimeout = cfg.QuotaTimeout
+	usersConn, err := resilience.NewClient(usersAddr, usersGRPC)
 	if err != nil {
 		log.Fatalf("Failed to create users-service gRPC client (%s): %v", usersAddr, err)
 	}
@@ -100,7 +103,7 @@ func main() {
 		grpc.ChainUnaryInterceptor(middleware.AuthUnaryInterceptor([]byte(jwtSecret))),
 		grpc.ChainStreamInterceptor(middleware.AuthStreamInterceptor([]byte(jwtSecret))),
 	)...)
-	storagepb.RegisterStorageServiceServer(srv, handler.NewStorageServer(folderHandler, fileHandler)) // generated in storage_service_grpc.pb.go
+	storagepb.RegisterStorageServiceServer(srv, handler.NewStorageServer(folderHandler, fileHandler))
 
 	reflection.Register(srv)
 

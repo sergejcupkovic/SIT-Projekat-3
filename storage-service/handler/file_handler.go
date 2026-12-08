@@ -294,7 +294,6 @@ func (h *FileHandler) UploadNewFileVersion(stream storagepb.StorageService_Uploa
 		return status.Error(codes.PermissionDenied, "Access denied to target file")
 	}
 
-	// Verify extension matches the existing file and sniff actual content bytes.
 	uploadedName := strings.TrimSpace(meta.GetFileName())
 	if uploadedName == "" {
 		uploadedName = existing.Name
@@ -330,7 +329,6 @@ func (h *FileHandler) UploadNewFileVersion(stream storagepb.StorageService_Uploa
 		return status.Error(codes.InvalidArgument, "New file version content type does not match the existing file")
 	}
 
-	// Quota delta: reserve only additional bytes if the new version is larger.
 	delta := size - existing.SizeBytes
 	var reservedDelta int64
 	var latestQuota service.Quota
@@ -416,7 +414,6 @@ func (h *FileHandler) UploadNewFileVersion(stream storagepb.StorageService_Uploa
 		}
 	}
 
-	// If the new version is smaller, release the freed space and fetch fresh quota.
 	if delta < 0 {
 		h.quota.Release(ctx, -delta)
 	}

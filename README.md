@@ -201,6 +201,14 @@ Everything else (timeouts, allowed file types, internal sizes) is a constant in 
 | `reset_rate_limit_max` / `reset_rate_limit_window` | 3 / 15m | Forgot-password limit (also OTP resends and magic links) |
 | `otp_max_attempts` | 3 | Wrong OTP attempts allowed |
 | `rate_limit_per_second` / `rate_limit_burst` | 1 / 20 | Gateway request rate per user (per IP when not logged in) |
+| `grpc_request_timeout` / `grpc_slow_request_timeout` | 10s / 45s | Longest one call between services may take (the slow one is for the integrity check) |
+| `grpc_quota_request_timeout` | 3s | The same for the quota calls of storage-service |
+| `grpc_connect_timeout` / `grpc_reconnect_max_backoff` | 5s / 5s | Connecting and reconnecting to a service |
+| `grpc_keepalive_time` / `grpc_keepalive_timeout` | 30s / 10s | Checking that an idle connection is alive |
+| `grpc_retry_max_attempts` | 3 | Attempts for read-only calls when a service is unavailable |
+| `grpc_retry_initial_backoff` / `grpc_retry_max_backoff` | 100ms / 1s | Wait between attempts |
+| `grpc_breaker_max_failures` / `grpc_breaker_open_timeout` | 5 / 10s | Circuit breaker: unanswered calls before it opens, and how long it stays open |
+| `response_timeout` | 15s | Longest a user waits for an answer from the gateway (uploads: 10 minutes) |
 
 Durations use Go syntax (`30s`, `15m`, `24h`); there is no `d` unit. The frontend reads the quota bounds, the default
 quota and the minimum password length from `GET /api/config/limits`.
@@ -347,9 +355,10 @@ content again, calculates its SHA-256 and compares the two, so a damaged or alte
 cd api-gateway && go test ./...
 cd storage-service && go test ./...
 cd users-service && go test ./...
+cd proto && go test ./...
 ```
-These are plain unit tests of the validation rules, tokens, file checks, the auth check and the rate limiter. They
-need no running database or other service.
+These are plain unit tests of the validation rules, tokens, file checks, the auth check, the rate limiter and the
+calls between services (timeouts, retry, circuit breaker, fallback). They need no running database or other service.
 
 ---
 

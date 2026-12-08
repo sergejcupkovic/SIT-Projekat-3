@@ -35,7 +35,7 @@ rate_limit_burst: 20
 
 # service-to-service gRPC calls
 grpc_request_timeout: 10s
-grpc_slow_request_timeout: 2m       # VerifyFileIntegrity
+grpc_slow_request_timeout: 45s      # VerifyFileIntegrity, below 60s
 grpc_connect_timeout: 5s
 grpc_reconnect_max_backoff: 5s
 grpc_keepalive_time: 30s            # min 10s
@@ -43,3 +43,9 @@ grpc_keepalive_timeout: 10s
 grpc_retry_max_attempts: 3          # 1..5, first try included, read-only calls only
 grpc_retry_initial_backoff: 100ms
 grpc_retry_max_backoff: 1s
+grpc_breaker_max_failures: 5        # unanswered calls in a row before the breaker opens
+grpc_breaker_open_timeout: 10s      # then one trial call is allowed
+grpc_quota_request_timeout: 3s      # storage -> users, below grpc_request_timeout
+
+# longest a user waits for an answer (uploads have their own limit)
+response_timeout: 15s               # at least grpc_request_timeout, below 60s
