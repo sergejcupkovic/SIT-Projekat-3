@@ -27,12 +27,14 @@ type Config struct {
 	RetryMaxAttempts    int           `yaml:"grpc_retry_max_attempts"`
 	RetryInitialBackoff time.Duration `yaml:"grpc_retry_initial_backoff"`
 	RetryMaxBackoff     time.Duration `yaml:"grpc_retry_max_backoff"`
+	BreakerMaxFailures  int           `yaml:"grpc_breaker_max_failures"`
+	BreakerOpenTimeout  time.Duration `yaml:"grpc_breaker_open_timeout"`
 }
 
 func DefaultConfig() Config {
 	return Config{
 		RequestTimeout:      10 * time.Second,
-		SlowRequestTimeout:  2 * time.Minute,
+		SlowRequestTimeout:  45 * time.Second,
 		ConnectTimeout:      5 * time.Second,
 		ReconnectMaxBackoff: 5 * time.Second,
 		KeepaliveTime:       30 * time.Second,
@@ -40,6 +42,8 @@ func DefaultConfig() Config {
 		RetryMaxAttempts:    3,
 		RetryInitialBackoff: 100 * time.Millisecond,
 		RetryMaxBackoff:     1 * time.Second,
+		BreakerMaxFailures:  5,
+		BreakerOpenTimeout:  10 * time.Second,
 	}
 }
 
@@ -57,6 +61,8 @@ func (c Config) Validate() error {
 		return fmt.Errorf("grpc_retry_max_attempts must be 1..%d", maxRetryAttempts)
 	case c.RetryInitialBackoff <= 0 || c.RetryMaxBackoff < c.RetryInitialBackoff:
 		return fmt.Errorf("grpc_retry_initial_backoff must be positive and not above grpc_retry_max_backoff")
+	case c.BreakerMaxFailures < 1 || c.BreakerOpenTimeout <= 0:
+		return fmt.Errorf("grpc_breaker_max_failures and grpc_breaker_open_timeout must be positive")
 	}
 	return nil
 }
@@ -87,7 +93,11 @@ func NewClient(target string, cfg Config, extra ...grpc.DialOption) (*grpc.Clien
 			PermitWithoutStream: true,
 		}),
 		grpc.WithDefaultServiceConfig(serviceConfig),
-		grpc.WithChainUnaryInterceptor(timeoutInterceptor(cfg.RequestTimeout, cfg.SlowRequestTimeout)),
+		// The breaker comes first, so a call with all its retries counts once.
+		grpc.WithChainUnaryInterceptor(
+			breakerInterceptor(target, cfg.BreakerMaxFailures, cfg.BreakerOpenTimeout),
+			timeoutInterceptor(cfg.RequestTimeout, cfg.SlowRequestTimeout),
+		),
 	}
 	return grpc.NewClient(target, append(opts, extra...)...)
 }

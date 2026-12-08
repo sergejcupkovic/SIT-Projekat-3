@@ -583,7 +583,6 @@ async function checkVerificationTokenInUrl() {
   const token = urlParams.get("token");
   if (!token) return;
 
-  // Ukloni token iz URL-a nakon čitanja
   window.history.replaceState({}, document.title, window.location.pathname);
   switchTab("login");
 
@@ -662,7 +661,6 @@ async function checkMagicLinkTokenInUrl() {
   const magicToken = urlParams.get("magicToken");
   if (!magicToken) return;
 
-  // Clear query string from URL for clean appearance
   window.history.replaceState({}, document.title, window.location.pathname);
 
   showAlert(

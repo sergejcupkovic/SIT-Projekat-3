@@ -12,12 +12,10 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-// za interaction sa mongodb
 type UserRepository struct {
 	collection *mongo.Collection
 }
 
-// returnuje pointer na novi userrepo ili error
 func NewUserRepository(db *mongo.Database) (*UserRepository, error) {
 	coll := db.Collection("users")
 

@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"os"
+	"time"
 
 	"stashr/proto/resilience"
 
@@ -11,11 +12,12 @@ import (
 
 type config struct {
 	MaxUploadBytes int64             `yaml:"max_upload_bytes"`
+	QuotaTimeout   time.Duration     `yaml:"grpc_quota_request_timeout"`
 	GRPC           resilience.Config `yaml:",inline"`
 }
 
 func loadConfig() config {
-	cfg := config{MaxUploadBytes: 200 << 20, GRPC: resilience.DefaultConfig()}
+	cfg := config{MaxUploadBytes: 200 << 20, QuotaTimeout: 3 * time.Second, GRPC: resilience.DefaultConfig()}
 
 	path := envOr("CONFIG_PATH", "config.yaml")
 	b, err := os.ReadFile(path)
@@ -30,6 +32,9 @@ func loadConfig() config {
 	}
 	if err := cfg.GRPC.Validate(); err != nil {
 		log.Fatal(err)
+	}
+	if cfg.QuotaTimeout <= 0 || cfg.QuotaTimeout >= cfg.GRPC.RequestTimeout {
+		log.Fatal("grpc_quota_request_timeout must be positive and below grpc_request_timeout")
 	}
 	return cfg
 }

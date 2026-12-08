@@ -19,6 +19,7 @@ import (
 
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"golang.org/x/time/rate"
+	"google.golang.org/grpc"
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
@@ -58,13 +59,13 @@ func main() {
 	}
 	defer storageConn.Close()
 
-	notificationsConn, err := resilience.NewClient(notificationsAddr, cfg.GRPC)
+	// WithUnaryInterceptor runs outside the breaker, so the breaker still sees the failures.
+	notificationsConn, err := resilience.NewClient(notificationsAddr, cfg.GRPC,
+		grpc.WithUnaryInterceptor(notificationsFallback))
 	if err != nil {
 		log.Fatalf("Failed to create notifications-service gRPC client (%s): %v", notificationsAddr, err)
 	}
 	defer notificationsConn.Close()
-
-	runtime.DefaultContextTimeout = cfg.GRPC.RequestTimeout
 
 	gw := runtime.NewServeMux(
 		runtime.WithMarshalerOption(runtime.MIMEWildcard, &runtime.JSONPb{
@@ -104,7 +105,8 @@ func main() {
 	limiter := newRateLimiter(rate.Limit(cfg.RateLimitPerSecond), cfg.RateLimitBurst, []byte(jwtSecret))
 	limiter.startCleanup()
 
-	handler := securityHeaders(corsMiddleware(limiter.middleware(gw)))
+	timed := responseTimeout(cfg.ResponseTimeout, cfg.GRPC.SlowRequestTimeout, gw)
+	handler := securityHeaders(corsMiddleware(limiter.middleware(timed)))
 
 	srv := &http.Server{
 		Addr:    ":" + port,
@@ -114,7 +116,7 @@ func main() {
 		},
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
-		WriteTimeout:      30 * time.Second,
+		WriteTimeout:      writeTimeout,
 		IdleTimeout:       120 * time.Second,
 	}
 

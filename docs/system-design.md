@@ -129,3 +129,18 @@ Browser ──REST/HTTPS──▶ nginx ──REST/HTTPS──▶ api-gateway
   storage-service to users-service, and the receiving service checks it.
 - There is no asynchronous messaging between services yet; it is required from grade 8.
 - The API contracts are the `.proto` files in [`proto/`](../proto/README.md).
+
+## 3. Partial failures
+
+If one service is down, the others keep working. The gRPC client shared by the services is in
+[`proto/resilience/`](../proto/resilience); the values are set in `config.yaml`.
+
+| Mechanism | How it works |
+| :--- | :--- |
+| Client configuration | Connect timeout, reconnect backoff and keepalive for every connection |
+| Request timeout | Every call has a deadline; quota calls from storage-service have a shorter one |
+| Retry | Read-only calls are repeated when a service is unavailable; calls that change data are not |
+| Circuit breaker | After several unanswered calls in a row, calls to that service fail at once. After a wait, one trial call decides whether it closes again. An error sent by a working service does not count. Uploads are streams and are not covered |
+| Fallback | Notifications: a "temporarily unavailable" note instead of an error. Upload without users-service: refused, nothing is saved. Other calls: a readable error message |
+| Response timeout | The gateway answers `504` when `response_timeout` expires |
+| Giving up | The deadline is passed on with every gRPC call. When it expires, the called service's context is cancelled, which stops its database and object store operations. Cleanup after a failed upload and background emails still finish |

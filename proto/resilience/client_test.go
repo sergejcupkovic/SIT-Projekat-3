@@ -88,6 +88,9 @@ func TestRetriesStopAtMaxAttempts(t *testing.T) {
 	if status.Code(err) != codes.Unavailable {
 		t.Fatalf("want UNAVAILABLE after the last attempt, got %v", err)
 	}
+	if msg := status.Convert(err).Message(); msg != "service restarting" {
+		t.Fatalf("want only the service's message, got %q", msg)
+	}
 	if got := f.calls.Load(); got != 3 {
 		t.Fatalf("server saw %d calls, want 3 (grpc_retry_max_attempts)", got)
 	}
