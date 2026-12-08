@@ -39,6 +39,8 @@ const (
 	StorageService_GetQuota_FullMethodName             = "/storage.StorageService/GetQuota"
 	StorageService_UploadFile_FullMethodName           = "/storage.StorageService/UploadFile"
 	StorageService_UploadNewFileVersion_FullMethodName = "/storage.StorageService/UploadNewFileVersion"
+	StorageService_GetFileMetadata_FullMethodName      = "/storage.StorageService/GetFileMetadata"
+	StorageService_DownloadFile_FullMethodName         = "/storage.StorageService/DownloadFile"
 )
 
 // StorageServiceClient is the client API for StorageService service.
@@ -80,6 +82,12 @@ type StorageServiceClient interface {
 	// or belongs to another user, HTTP 415/400 on file type mismatch, and
 	// HTTP 413 when the additional quota required exceeds the user's limit.
 	UploadNewFileVersion(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[UploadNewFileVersionRequest, UploadFileResponse], error)
+	// GET /api/files/{file_id}/metadata - returns file metadata after checking ownership.
+	GetFileMetadata(ctx context.Context, in *GetFileMetadataRequest, opts ...grpc.CallOption) (*FileResponse, error)
+	// Server-streaming download: first message carries file metadata, every
+	// following message carries one chunk of the file content. Served by hand
+	// in api-gateway for both /download and /preview routes.
+	DownloadFile(ctx context.Context, in *DownloadFileRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[DownloadFileResponse], error)
 }
 
 type storageServiceClient struct {
@@ -176,6 +184,35 @@ func (c *storageServiceClient) UploadNewFileVersion(ctx context.Context, opts ..
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type StorageService_UploadNewFileVersionClient = grpc.ClientStreamingClient[UploadNewFileVersionRequest, UploadFileResponse]
 
+func (c *storageServiceClient) GetFileMetadata(ctx context.Context, in *GetFileMetadataRequest, opts ...grpc.CallOption) (*FileResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(FileResponse)
+	err := c.cc.Invoke(ctx, StorageService_GetFileMetadata_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *storageServiceClient) DownloadFile(ctx context.Context, in *DownloadFileRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[DownloadFileResponse], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &StorageService_ServiceDesc.Streams[2], StorageService_DownloadFile_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[DownloadFileRequest, DownloadFileResponse]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type StorageService_DownloadFileClient = grpc.ServerStreamingClient[DownloadFileResponse]
+
 // StorageServiceServer is the server API for StorageService service.
 // All implementations must embed UnimplementedStorageServiceServer
 // for forward compatibility.
@@ -215,6 +252,12 @@ type StorageServiceServer interface {
 	// or belongs to another user, HTTP 415/400 on file type mismatch, and
 	// HTTP 413 when the additional quota required exceeds the user's limit.
 	UploadNewFileVersion(grpc.ClientStreamingServer[UploadNewFileVersionRequest, UploadFileResponse]) error
+	// GET /api/files/{file_id}/metadata - returns file metadata after checking ownership.
+	GetFileMetadata(context.Context, *GetFileMetadataRequest) (*FileResponse, error)
+	// Server-streaming download: first message carries file metadata, every
+	// following message carries one chunk of the file content. Served by hand
+	// in api-gateway for both /download and /preview routes.
+	DownloadFile(*DownloadFileRequest, grpc.ServerStreamingServer[DownloadFileResponse]) error
 	mustEmbedUnimplementedStorageServiceServer()
 }
 
@@ -248,6 +291,12 @@ func (UnimplementedStorageServiceServer) UploadFile(grpc.ClientStreamingServer[U
 }
 func (UnimplementedStorageServiceServer) UploadNewFileVersion(grpc.ClientStreamingServer[UploadNewFileVersionRequest, UploadFileResponse]) error {
 	return status.Error(codes.Unimplemented, "method UploadNewFileVersion not implemented")
+}
+func (UnimplementedStorageServiceServer) GetFileMetadata(context.Context, *GetFileMetadataRequest) (*FileResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetFileMetadata not implemented")
+}
+func (UnimplementedStorageServiceServer) DownloadFile(*DownloadFileRequest, grpc.ServerStreamingServer[DownloadFileResponse]) error {
+	return status.Error(codes.Unimplemented, "method DownloadFile not implemented")
 }
 func (UnimplementedStorageServiceServer) mustEmbedUnimplementedStorageServiceServer() {}
 func (UnimplementedStorageServiceServer) testEmbeddedByValue()                        {}
@@ -392,6 +441,35 @@ func _StorageService_UploadNewFileVersion_Handler(srv interface{}, stream grpc.S
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type StorageService_UploadNewFileVersionServer = grpc.ClientStreamingServer[UploadNewFileVersionRequest, UploadFileResponse]
 
+func _StorageService_GetFileMetadata_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetFileMetadataRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(StorageServiceServer).GetFileMetadata(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: StorageService_GetFileMetadata_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(StorageServiceServer).GetFileMetadata(ctx, req.(*GetFileMetadataRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _StorageService_DownloadFile_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(DownloadFileRequest)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(StorageServiceServer).DownloadFile(m, &grpc.GenericServerStream[DownloadFileRequest, DownloadFileResponse]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type StorageService_DownloadFileServer = grpc.ServerStreamingServer[DownloadFileResponse]
+
 // StorageService_ServiceDesc is the grpc.ServiceDesc for StorageService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -423,6 +501,10 @@ var StorageService_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "GetQuota",
 			Handler:    _StorageService_GetQuota_Handler,
 		},
+		{
+			MethodName: "GetFileMetadata",
+			Handler:    _StorageService_GetFileMetadata_Handler,
+		},
 	},
 	Streams: []grpc.StreamDesc{
 		{
@@ -434,6 +516,11 @@ var StorageService_ServiceDesc = grpc.ServiceDesc{
 			StreamName:    "UploadNewFileVersion",
 			Handler:       _StorageService_UploadNewFileVersion_Handler,
 			ClientStreams: true,
+		},
+		{
+			StreamName:    "DownloadFile",
+			Handler:       _StorageService_DownloadFile_Handler,
+			ServerStreams: true,
 		},
 	},
 	Metadata: "storage/storage_service.proto",

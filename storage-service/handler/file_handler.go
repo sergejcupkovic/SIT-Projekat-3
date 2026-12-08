@@ -544,6 +544,99 @@ func (h *FileHandler) VerifyFileIntegrity(ctx context.Context, req *storagepb.Ve
 	}, nil
 }
 
+// GetFileMetadata  <-  GET /api/files/{file_id}
+func (h *FileHandler) GetFileMetadata(ctx context.Context, req *storagepb.GetFileMetadataRequest) (*storagepb.FileResponse, error) {
+	userID := userIDFrom(ctx)
+
+	oid, err := primitive.ObjectIDFromHex(strings.TrimSpace(req.GetFileId()))
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "Invalid file ID")
+	}
+
+	file, err := h.files.FindByID(ctx, oid)
+	if err != nil {
+		if errors.Is(err, mongo.ErrNoDocuments) {
+			return nil, status.Error(codes.NotFound, "File not found")
+		}
+		return nil, status.Error(codes.Internal, "Error loading file")
+	}
+
+	// AC 2.5.1: mandatory access rights check
+	if file.OwnerID != userID {
+		return nil, status.Error(codes.PermissionDenied, "You do not have permission to access this file")
+	}
+
+	return &storagepb.FileResponse{
+		Message: "File metadata retrieved successfully",
+		File:    toProtoFile(file),
+	}, nil
+}
+
+// DownloadFile  <-  server-streaming gRPC used by api-gateway for /download and /preview
+func (h *FileHandler) DownloadFile(req *storagepb.DownloadFileRequest, stream storagepb.StorageService_DownloadFileServer) error {
+	ctx := stream.Context()
+	userID := userIDFrom(ctx)
+
+	oid, err := primitive.ObjectIDFromHex(strings.TrimSpace(req.GetFileId()))
+	if err != nil {
+		return status.Error(codes.InvalidArgument, "Invalid file ID")
+	}
+
+	file, err := h.files.FindByID(ctx, oid)
+	if err != nil {
+		if errors.Is(err, mongo.ErrNoDocuments) {
+			return status.Error(codes.NotFound, "File not found")
+		}
+		return status.Error(codes.Internal, "Error loading file")
+	}
+
+	// AC 2.5.1: mandatory access rights check before opening the object stream
+	if file.OwnerID != userID {
+		return status.Error(codes.PermissionDenied, "You do not have permission to download this file")
+	}
+
+	// AC 2.5.2: open stored binary object of any type from SeaweedFS
+	content, err := h.objects.Get(ctx, file.ObjectKey)
+	if err != nil {
+		log.Printf("read object %s: %v", file.ObjectKey, err)
+		return status.Error(codes.Internal, "Could not read the stored file")
+	}
+	defer content.Close()
+
+	// First message carries file metadata (name, size, mime_type, timestamps)
+	if err := stream.Send(&storagepb.DownloadFileResponse{
+		Payload: &storagepb.DownloadFileResponse_Metadata{
+			Metadata: toProtoFile(file),
+		},
+	}); err != nil {
+		return streamError(err, "Failed to send file metadata")
+	}
+
+	// Subsequent messages carry 64 KB chunks of file content
+	buf := make([]byte, 64<<10)
+	for {
+		n, readErr := content.Read(buf)
+		if n > 0 {
+			if err := stream.Send(&storagepb.DownloadFileResponse{
+				Payload: &storagepb.DownloadFileResponse_Chunk{
+					Chunk: buf[:n],
+				},
+			}); err != nil {
+				return streamError(err, "Failed to stream file content")
+			}
+		}
+		if errors.Is(readErr, io.EOF) {
+			break
+		}
+		if readErr != nil {
+			log.Printf("stream object %s: %v", file.ObjectKey, readErr)
+			return status.Error(codes.Internal, "Failed while reading the stored file")
+		}
+	}
+
+	return nil
+}
+
 // #region helperi
 
 const duplicateFileMsg = "A file with this name already exists in the current folder"
@@ -598,7 +691,7 @@ func humanBytes(n int64) string {
 
 func toProtoFile(f *domain.FileItem) *storagepb.FileItem {
 	updatedAt := f.UpdatedAt
-	if updatedAt.IsZero(){
+	if updatedAt.IsZero() {
 		updatedAt = f.CreatedAt
 	}
 	return &storagepb.FileItem{

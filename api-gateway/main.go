@@ -102,6 +102,15 @@ func main() {
 		log.Fatalf("Failed to register the file version upload route: %v", err)
 	}
 
+	// GET /api/files/{file_id}/download and GET /api/files/{file_id}/preview: hand-written streaming routes.
+	dl := newDownloadHandler(storagepb.NewStorageServiceClient(storageConn), []byte(jwtSecret))
+	if err := gw.HandlePath(http.MethodGet, "/api/files/{file_id}/download", dl.handleDownload); err != nil {
+		log.Fatalf("Failed to register the file download route: %v", err)
+	}
+	if err := gw.HandlePath(http.MethodGet, "/api/files/{file_id}/preview", dl.handlePreview); err != nil {
+		log.Fatalf("Failed to register the file preview route: %v", err)
+	}
+
 	limiter := newRateLimiter(rate.Limit(cfg.RateLimitPerSecond), cfg.RateLimitBurst, []byte(jwtSecret))
 	limiter.startCleanup()
 

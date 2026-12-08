@@ -99,6 +99,18 @@ service StorageService {
   // or belongs to another user, HTTP 415/400 on file type mismatch, and
   // HTTP 413 when the additional quota required exceeds the user's limit.
   rpc UploadNewFileVersion(stream UploadNewFileVersionRequest) returns (UploadFileResponse);
+
+  // GET /api/files/{file_id}/metadata - returns file metadata after checking ownership.
+  rpc GetFileMetadata(GetFileMetadataRequest) returns (FileResponse) {
+    option (google.api.http) = {
+      get: "/api/files/{file_id}/metadata"
+    };
+  }
+
+  // Server-streaming download: first message carries file metadata, every
+  // following message carries one chunk of the file content. Served by hand
+  // in api-gateway for both /download and /preview routes.
+  rpc DownloadFile(DownloadFileRequest) returns (stream DownloadFileResponse);
 }
 
 // ---------- Domain messages ----------
@@ -188,6 +200,15 @@ message VerifyFileIntegrityRequest {
   string file_id = 1;
 }
 
+
+message GetFileMetadataRequest {
+  string file_id = 1;
+}
+
+message DownloadFileRequest {
+  string file_id = 1;
+}
+
 // ---------- Responses ----------
 
 message FolderResponse {
@@ -232,4 +253,11 @@ message UploadNewFileVersionMetadata {
   string file_id = 1;
   string file_name = 2;
   int64 size_bytes = 3;
+}
+
+message DownloadFileResponse {
+  oneof payload {
+    FileItem metadata = 1;
+    bytes chunk = 2;
+  }
 }

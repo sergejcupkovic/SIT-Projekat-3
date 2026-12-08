@@ -58,3 +58,33 @@ function quotaRangeProblem(bytes, limits) {
 function quotaRangeHint(limits) {
   return `Allowed: ${toMb(limits.minQuotaBytes)} MB to ${toMb(limits.maxQuotaBytes)} MB (${formatBytes(limits.maxQuotaBytes)}).`;
 }
+
+// Fetches binary content (file download / inline preview) with Bearer auth.
+async function apiBlob(path, { token } = {}) {
+  const headers = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const response = await fetch(path, { method: "GET", headers });
+  if (response.status === 429) {
+    showAlert("warning", "Too Many Requests", "You are sending requests too fast. Please slow down and try again.");
+  }
+
+  if (!response.ok) {
+    const text = await response.text();
+    let data = {};
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = { message: text.trim() };
+    }
+    return { ok: false, status: response.status, data, blob: null };
+  }
+
+  const blob = await response.blob();
+  return {
+    ok: true,
+    status: response.status,
+    blob,
+    contentType: response.headers.get("Content-Type") || blob.type || "application/octet-stream",
+  };
+}

@@ -863,6 +863,42 @@
               <span class="field-error" id="renameFileNameError"></span>
             </form>
 
+            <!-- File Preview & Metadata Panel (US-2.5) -->
+            <div id="filePreviewPanel" class="create-folder-box hidden" role="region" aria-label="File preview">
+              <div class="admin-quota-header" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+                <div>
+                  <div class="admin-quota-title" id="filePreviewTitle">File Preview</div>
+                  <div class="admin-quota-subtitle" id="filePreviewMeta"></div>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                  <button type="button" id="filePreviewDownloadBtn" class="btn-primary-sm">
+                    ↓ Download
+                  </button>
+                  <button type="button" id="filePreviewCloseBtn" class="btn-outline-sm">
+                    Close
+                  </button>
+                </div>
+              </div>
+
+              <div id="filePreviewLoading" class="folder-loading hidden">
+                Loading file preview...
+              </div>
+
+              <pre
+                id="filePreviewText"
+                class="hidden"
+                style="margin-top: 0.75rem; max-height: 420px; overflow: auto; padding: 0.85rem; border-radius: 8px; background: #0f172a; color: #e2e8f0; font-size: 0.85rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word;"
+              ></pre>
+
+              <div id="filePreviewImageWrap" class="hidden" style="margin-top: 0.75rem; text-align: center;">
+                <img
+                  id="filePreviewImage"
+                  alt="File preview"
+                  style="max-width: 100%; max-height: 460px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.25);"
+                />
+              </div>
+            </div>
+
             <!-- Folder & File Contents -->
             <div id="folderLoadingState" class="folder-loading hidden">
               Loading directory contents...

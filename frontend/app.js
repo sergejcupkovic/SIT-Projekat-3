@@ -156,6 +156,19 @@ const notificationsPopover = document.getElementById("notificationsPopover");
 const notificationsCountLabel = document.getElementById("notificationsCountLabel");
 const notificationsList = document.getElementById("notificationsList");
 
+const filePreviewPanel = document.getElementById("filePreviewPanel");
+const filePreviewTitle = document.getElementById("filePreviewTitle");
+const filePreviewMeta = document.getElementById("filePreviewMeta");
+const filePreviewDownloadBtn = document.getElementById("filePreviewDownloadBtn");
+const filePreviewCloseBtn = document.getElementById("filePreviewCloseBtn");
+const filePreviewLoading = document.getElementById("filePreviewLoading");
+const filePreviewText = document.getElementById("filePreviewText");
+const filePreviewImageWrap = document.getElementById("filePreviewImageWrap");
+const filePreviewImage = document.getElementById("filePreviewImage");
+
+let previewTargetFile = null;
+let previewObjectUrl = null;
+
 function showLimits(limits) {
   if (!limits) return;
   document.getElementById("registerSubtitle").textContent =
@@ -280,6 +293,17 @@ async function init() {
       ) {
         notificationsPopover.classList.add("hidden");
         notificationsBellBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  if (filePreviewCloseBtn) {
+    filePreviewCloseBtn.addEventListener("click", closeFilePreview);
+  }
+  if (filePreviewDownloadBtn) {
+    filePreviewDownloadBtn.addEventListener("click", () => {
+      if (previewTargetFile) {
+        downloadFile(previewTargetFile, filePreviewDownloadBtn);
       }
     });
   }
@@ -1068,6 +1092,7 @@ async function handleLogout() {
   } catch (err) {
     console.warn("Logout API warning:", err);
   } finally {
+    closeFilePreview();
     if (notificationsPopover) notificationsPopover.classList.add("hidden");
     if (notificationsBellBtn) notificationsBellBtn.setAttribute("aria-expanded", "false");
     session.end();
@@ -1250,11 +1275,12 @@ async function loadFolderContents(folderId) {
     return;
   }
 
+  closeFilePreview();
   currentFolderId = folderId || null;
   folderLoadingState.classList.remove("hidden");
   folderEmptyState.classList.add("hidden");
   folderItemsList.innerHTML = "";
-
+ 
   const endpoint = currentFolderId
     ? `/api/folders/${encodeURIComponent(currentFolderId)}`
     : "/api/folders";
@@ -1436,7 +1462,7 @@ function renderFolderItems(folders, files) {
   files.forEach((file) => {
     const row = document.createElement("div");
     row.className = "storage-item-row";
-
+    const previewable = isPreviewableFile(file);
     const hasUpdated =
       file.updatedAt &&
       file.createdAt &&
@@ -1457,12 +1483,28 @@ function renderFolderItems(folders, files) {
       </div>
       <div class="item-right">
         <span class="item-meta">${Validation.escapeHtml(formatBytes(file.sizeBytes))} • ${Validation.escapeHtml(dateLabel)}</span>
+        ${previewable ? '<button type="button" class="btn-rename-sm btn-preview-sm" title="Preview file content and metadata">Preview</button>' : ""}
+        <button type="button" class="btn-rename-sm btn-download-sm" title="Download file">Download</button>
         <button type="button" class="btn-rename-sm btn-verify-sm" title="Check that the stored file is unchanged">Verify</button>
         <button type="button" class="btn-rename-sm btn-rename-file-sm" title="Rename file">Rename</button>
         <button type="button" class="btn-rename-sm btn-version-sm" title="Upload a new version of this file">↑ New Version</button>
       </div>
     `;
     row.querySelector(".item-name").textContent = file.name;
+
+    const previewBtn = row.querySelector(".btn-preview-sm");
+    if (previewBtn) {
+      previewBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openFilePreview(file, previewBtn);
+      });
+    }
+
+    const downloadBtn = row.querySelector(".btn-download-sm");
+    downloadBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      downloadFile(file, downloadBtn);
+    });
 
     const verifyBtn = row.querySelector(".btn-verify-sm");
     verifyBtn.addEventListener("click", (e) => {
@@ -1511,6 +1553,134 @@ async function verifyFileIntegrity(file, button) {
     showAlert("danger", "Connection Error", "Could not reach Storage Service.");
   } finally {
     button.disabled = false;
+  }
+}
+
+function isPreviewableFile(file) {
+  const mime = (file.mimeType || "").toLowerCase().split(";")[0].trim();
+  if (mime.startsWith("text/") || mime === "application/json" || mime === "application/xml") {
+    return true;
+  }
+  if (["image/png", "image/jpeg", "image/gif", "image/webp"].includes(mime)) {
+    return true;
+  }
+  const ext = getFileExtension(file.name || "");
+  return [".txt", ".md", ".csv", ".json", ".xml", ".log", ".png", ".jpg", ".jpeg", ".gif", ".webp"].includes(ext);
+}
+
+function closeFilePreview() {
+  if (previewObjectUrl) {
+    URL.revokeObjectURL(previewObjectUrl);
+    previewObjectUrl = null;
+  }
+  previewTargetFile = null;
+  if (filePreviewPanel) filePreviewPanel.classList.add("hidden");
+  if (filePreviewText) {
+    filePreviewText.textContent = "";
+    filePreviewText.classList.add("hidden");
+  }
+  if (filePreviewImage) filePreviewImage.removeAttribute("src");
+  if (filePreviewImageWrap) filePreviewImageWrap.classList.add("hidden");
+}
+
+async function downloadFile(file, button) {
+  hideAlert();
+  const token = session.token;
+  if (!token) {
+    switchSection(loginSection);
+    return;
+  }
+
+  if (button) button.disabled = true;
+  try {
+    const res = await apiBlob(`/api/files/${encodeURIComponent(file.id)}/download`, { token });
+    if (res.ok && res.blob) {
+      const url = URL.createObjectURL(res.blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = file.name || "download";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } else if (res.status === 401) {
+      handleSessionExpired();
+    } else if (res.status === 403) {
+      showAlert("danger", "Access Denied", "You do not have permission to download this file.");
+    } else if (res.status !== 429) {
+      showAlert("danger", "Download Failed", res.data?.message || "Could not download the file.");
+    }
+  } catch (err) {
+    showAlert("danger", "Connection Error", "Could not reach Storage Service.");
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+async function openFilePreview(file, button) {
+  hideAlert();
+  const token = session.token;
+  if (!token) {
+    switchSection(loginSection);
+    return;
+  }
+
+  closeFilePreview();
+  previewTargetFile = file;
+  filePreviewTitle.textContent = file.name;
+  filePreviewMeta.textContent = `${formatBytes(file.sizeBytes)} • ${file.mimeType || "unknown type"}`;
+  filePreviewPanel.classList.remove("hidden");
+  filePreviewLoading.classList.remove("hidden");
+  filePreviewPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+  if (button) button.disabled = true;
+  try {
+    // Load fresh metadata (GET /api/files/{id}) and inline content (GET /api/files/{id}/preview) in parallel.
+    const [metaRes, contentRes] = await Promise.all([
+      apiJson(`/api/files/${encodeURIComponent(file.id)}/metadata`, { token }),
+      apiBlob(`/api/files/${encodeURIComponent(file.id)}/preview`, { token }),
+    ]);
+
+    if (metaRes.status === 401 || contentRes.status === 401) {
+      closeFilePreview();
+      handleSessionExpired();
+      return;
+    }
+
+    if (metaRes.ok && metaRes.data?.file) {
+      const m = metaRes.data.file;
+      const created = m.createdAt ? new Date(m.createdAt).toLocaleString() : "—";
+      const updated = m.updatedAt ? new Date(m.updatedAt).toLocaleString() : created;
+      filePreviewMeta.textContent =
+        `Type: ${m.mimeType || "unknown"} • Size: ${formatBytes(m.sizeBytes)} • Created: ${created} • Updated: ${updated}`;
+    }
+
+    if (!contentRes.ok || !contentRes.blob) {
+      closeFilePreview();
+      if (contentRes.status === 403) {
+        showAlert("danger", "Access Denied", "You do not have permission to preview this file.");
+      } else if (contentRes.status !== 429) {
+        showAlert("danger", "Preview Unavailable", contentRes.data?.message || "Could not preview this file.");
+      }
+      return;
+    }
+
+    const mime = (contentRes.contentType || file.mimeType || "").toLowerCase();
+    if (mime.startsWith("image/")) {
+      previewObjectUrl = URL.createObjectURL(contentRes.blob);
+      filePreviewImage.src = previewObjectUrl;
+      filePreviewImageWrap.classList.remove("hidden");
+    } else {
+      const textContent = await contentRes.blob.text();
+      filePreviewText.textContent = textContent;
+      filePreviewText.classList.remove("hidden");
+    }
+  } catch (err) {
+    closeFilePreview();
+    showAlert("danger", "Connection Error", "Could not load file preview.");
+  } finally {
+    filePreviewLoading.classList.add("hidden");
+    if (button) button.disabled = false;
   }
 }
 

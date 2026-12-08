@@ -660,8 +660,9 @@ body {
 
 /* Storage / Folder Browser UI (US-2.1) */
 .auth-card.dashboard-wide {
-  max-width: 780px;
+  max-width: 1160px;
   transition: max-width 0.25s ease;
+  width: 95%;
 }
 
 .storage-topbar {
