@@ -7,6 +7,7 @@ PROTO_FILES=(
   users/users_service.proto
   storage/storage_service.proto
   notifications/notifications_service.proto
+  sharing/sharing_service.proto
 )
 
 protoc -I . \
@@ -18,4 +19,4 @@ protoc -I . \
 go mod tidy
 
 echo "Generated:"
-ls -1 users/*.go storage/*.go notifications/*.go
+ls -1 users/*.go storage/*.go notifications/*.go sharing/*.go

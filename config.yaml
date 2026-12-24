@@ -45,6 +45,7 @@ grpc_retry_initial_backoff: 100ms
 grpc_retry_max_backoff: 1s
 grpc_breaker_max_failures: 5        # unanswered calls in a row before the breaker opens
 grpc_breaker_open_timeout: 10s      # then one trial call is allowed
+grpc_user_lookup_timeout: 3s        # sharing -> users, below grpc_request_timeout
 grpc_quota_request_timeout: 3s      # storage -> users, below grpc_request_timeout
 
 # longest a user waits for an answer (uploads have their own limit)

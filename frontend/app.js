@@ -190,6 +190,8 @@ async function init() {
   );
   initAccountFeatures();
   initQuotaRequestFeatures();
+  initGroupFeatures();
+  initFileDrop();
   loadLimits().then(showLimits);
 
   firstNameInput.addEventListener("input", () =>
@@ -887,6 +889,7 @@ function switchSection(sectionToDisplay) {
 }
 
 function clearSessionViews() {
+  clearGroups();
   closeQuotaRequestPanel();
   clearChangePasswordForm();
   clearAdminQuotaRequests();
@@ -1197,6 +1200,7 @@ function showDashboard(email) {
   }
   userEmailDisplay.textContent = email;
   closeQuotaRequestPanel();
+  clearGroups();
   switchSection(dashboardSection);
   loadUserQuota();
   loadUserNotifications();
@@ -1899,8 +1903,10 @@ function renderNotifications(items) {
 // 2.2.1: the user picked a file; it goes into the folder that is open right now.
 async function handleFileUploadChange(event) {
   const file = event.target.files && event.target.files[0];
-  if (!file) return;
+  if (file) await uploadFile(file);
+}
 
+async function uploadFile(file) {
   hideAlert();
   const problem = Validation.fileName(file.name, file.size);
   if (problem) {

@@ -222,7 +222,15 @@ service QuotaService {
   rpc ReleaseQuota(ReleaseQuotaRequest) returns (QuotaResponse);
 }
 
+service UserDirectoryService {
+  rpc FindUserByEmail(FindUserByEmailRequest) returns (DirectoryUser);
+}
+
 // ---------- Requests ----------
+
+message FindUserByEmailRequest {
+  string email = 1;
+}
 
 message GetQuotaRequest {}
 
@@ -333,6 +341,13 @@ message UserInfo {
   string first_name = 3;
   string last_name = 4;
   string role = 5;
+}
+
+message DirectoryUser {
+  string id = 1;
+  string email = 2;
+  string first_name = 3;
+  string last_name = 4;
 }
 
 message AdminUserInfo {

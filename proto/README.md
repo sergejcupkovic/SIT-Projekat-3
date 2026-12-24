@@ -1,12 +1,13 @@
 # proto — gRPC contracts (IDL)
 
-Shared Go module `stashr/proto`, used by `users-service`, `storage-service` and `api-gateway`
+Shared Go module `stashr/proto`, used by every service and `api-gateway`
 via `replace stashr/proto => ../proto` in their `go.mod`.
 
 | Path | Hand-written? | Purpose |
 | :--- | :--- | :--- |
 | `users/users_service.proto` | yes | Users service IDL + REST bindings |
 | `storage/storage_service.proto` | yes | Storage service IDL + REST bindings |
+| `sharing/sharing_service.proto` | yes | Sharing service IDL + REST bindings |
 | `google/api/annotations.proto`, `google/api/http.proto` | third-party (googleapis), verbatim | Define the `google.api.http` option |
 | `*/*.pb.go` | **generated — do not edit** | protobuf messages (`protoc-gen-go`) |
 | `*/*_grpc.pb.go` | **generated — do not edit** | gRPC client/server stubs (`protoc-gen-go-grpc`) |

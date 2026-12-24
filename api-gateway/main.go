@@ -14,6 +14,7 @@ import (
 
 	notificationspb "stashr/proto/notifications"
 	"stashr/proto/resilience"
+	sharingpb "stashr/proto/sharing"
 	storagepb "stashr/proto/storage"
 	userspb "stashr/proto/users"
 
@@ -37,6 +38,7 @@ func main() {
 	usersAddr := env("USERS_GRPC_ADDR", "users-service:50051")
 	storageAddr := env("STORAGE_GRPC_ADDR", "storage-service:50052")
 	notificationsAddr := env("NOTIFICATIONS_GRPC_ADDR", "notifications-service:50053")
+	sharingAddr := env("SHARING_GRPC_ADDR", "sharing-service:50054")
 	port := env("GATEWAY_PORT", "8443")
 	certFile := env("TLS_CERT_FILE", "/certs/server.crt")
 	keyFile := env("TLS_KEY_FILE", "/certs/server.key")
@@ -67,6 +69,12 @@ func main() {
 	}
 	defer notificationsConn.Close()
 
+	sharingConn, err := resilience.NewClient(sharingAddr, cfg.GRPC)
+	if err != nil {
+		log.Fatalf("Failed to create sharing-service gRPC client (%s): %v", sharingAddr, err)
+	}
+	defer sharingConn.Close()
+
 	gw := runtime.NewServeMux(
 		runtime.WithMarshalerOption(runtime.MIMEWildcard, &runtime.JSONPb{
 			MarshalOptions: protojson.MarshalOptions{
@@ -91,6 +99,9 @@ func main() {
 	}
 	if err := notificationspb.RegisterNotificationServiceHandler(ctx, gw, notificationsConn); err != nil {
 		log.Fatalf("Failed to register NotificationService routes: %v", err)
+	}
+	if err := sharingpb.RegisterSharingServiceHandler(ctx, gw, sharingConn); err != nil {
+		log.Fatalf("Failed to register SharingService routes: %v", err)
 	}
 
 	// POST /api/files/upload and POST /api/files/{file_id}/version: hand-written routes (multipart -> gRPC stream).
@@ -137,7 +148,7 @@ func main() {
 		_ = srv.Shutdown(shutdownCtx)
 	}()
 
-	log.Printf("API Gateway (HTTPS) listening on :%s -> users=%s, storage=%s", port, usersAddr, storageAddr)
+	log.Printf("API Gateway (HTTPS) listening on :%s -> users=%s, storage=%s, sharing=%s", port, usersAddr, storageAddr, sharingAddr)
 	// ListenAndServeTLS serves HTTPS only; plain http:// requests to this port fail the TLS handshake.
 	if err := srv.ListenAndServeTLS(certFile, keyFile); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Fatalf("API Gateway error: %v", err)
