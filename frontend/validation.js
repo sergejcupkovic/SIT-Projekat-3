@@ -7,6 +7,7 @@ const Validation = (() => {
   const MAX_EMAIL_LEN = 254;
   const MAX_PASSWORD_LEN = 72;
   const MAX_FOLDER_NAME_LEN = 100;
+  const MAX_GROUP_NAME_LEN = 100;
   const MAX_FILE_NAME_LEN = 255;
   const ALLOWED_FILE_EXTENSIONS = [
     ".txt", ".md", ".csv", ".json", ".pdf", ".png", ".jpg", ".jpeg", ".gif",
@@ -72,6 +73,15 @@ const Validation = (() => {
     return "";
   }
 
+  function groupName(value) {
+    if (!value) return "Group name is required";
+    if (length(value) > MAX_GROUP_NAME_LEN)
+      return `Group name must not exceed ${MAX_GROUP_NAME_LEN} characters`;
+    if (!FOLDER_NAME_REGEX.test(value) || !/[\p{L}\p{N}]/u.test(value))
+      return "Group name may only contain letters, digits, spaces and . _ - ( ), with at least one letter or digit";
+    return "";
+  }
+
   // Same whitelist as storage-service/filecheck (the server also sniffs the content).
   function fileName(value, size) {
     if (!value) return "Please select a file";
@@ -119,6 +129,7 @@ const Validation = (() => {
     newPassword,
     otp,
     folderName,
+    groupName,
     fileName,
     renameFileName,
     escapeHtml,

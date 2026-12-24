@@ -96,6 +96,8 @@ func main() {
 	// Internal quota rpcs for storage-service (no REST binding, see users_service.proto).
 	userspb.RegisterQuotaServiceServer(srv, handler.NewQuotaHandler(userRepo))
 
+	userspb.RegisterUserDirectoryServiceServer(srv, handler.NewDirectoryHandler(userRepo))
+
 	reflection.Register(srv)
 
 	go func() {

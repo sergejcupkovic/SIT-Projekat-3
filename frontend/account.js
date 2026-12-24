@@ -30,15 +30,15 @@ function createStrengthMeter(container) {
 
     const met = rules.filter((rule) => rule.met).length;
     const ratio = met / rules.length;
-    let [level, text, color] = ["strength-weak", "Weak", "var(--danger)"];
+    let [level, text, color] = ["strength-weak", "Weak", "var(--color-danger)"];
     if (!value) {
-      [level, text, color] = ["", "None", "var(--text-subtle)"];
+      [level, text, color] = ["", "None", "var(--color-text-subtle)"];
     } else if (met === rules.length) {
-      [level, text, color] = ["strength-strong", "Strong (Ready)", "var(--success)"];
+      [level, text, color] = ["strength-strong", "Strong (Ready)", "var(--color-success)"];
     } else if (ratio >= 0.7) {
-      [level, text, color] = ["strength-good", "Good", "#3b82f6"];
+      [level, text, color] = ["strength-good", "Good", "var(--color-info)"];
     } else if (ratio >= 0.5) {
-      [level, text, color] = ["strength-fair", "Fair", "var(--warning)"];
+      [level, text, color] = ["strength-fair", "Fair", "var(--color-warning)"];
     }
     fill.className = `strength-meter-fill ${level}`;
     label.textContent = text;

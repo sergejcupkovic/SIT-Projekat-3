@@ -3,7 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>User Authentication - SIT 3. Godina Projekat</title>
+    <title>Stashr</title>
+    <link rel="icon" type="image/png" href="assets/stashr_logo.png" />
+    <script src="theme.js"></script>
     <link rel="stylesheet" href="styles.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,18 +19,8 @@
     <div class="page-container">
       <header class="app-header">
         <div class="logo">
-          <svg
-            class="logo-icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
-          </svg>
-          <span class="logo-text">SIT 3. Godina Projekat</span>
+          <img class="logo-icon" src="assets/stashr_logo.png" alt="" />
+          <span class="logo-text">Stashr</span>
         </div>
         <div class="header-badges">
           <a
@@ -167,20 +159,8 @@
                 <span class="btn-spinner hidden" id="loginSpinner"></span>
               </button>
 
-              <div style="text-align: center; margin-top: 1rem">
-                <button
-                  type="button"
-                  id="requestMagicLinkBtn"
-                  class="btn-link"
-                  style="
-                    background: none;
-                    border: none;
-                    color: #6366f1;
-                    cursor: pointer;
-                    font-size: 0.9rem;
-                    text-decoration: underline;
-                  "
-                >
+              <div class="magic-link-row">
+                <button type="button" id="requestMagicLinkBtn" class="btn-link">
                   Email me a Magic Login Link instead
                 </button>
               </div>
@@ -575,28 +555,132 @@
           </div>
 
           <!-- 3. LOGGED IN CLOUD STORAGE DASHBOARD -->
-          <div id="dashboardSection" class="auth-section hidden">
-            <div class="storage-topbar">
-              <div class="storage-user-meta">
-                <div class="user-avatar-badge">RK</div>
-                <div>
+          <div id="dashboardSection" class="auth-section app-shell hidden">
+            <aside class="sidebar">
+              <div class="logo">
+                <img class="logo-icon" src="assets/stashr_logo.png" alt="" />
+                <span class="logo-text">Stashr</span>
+              </div>
+
+              <div class="admin-tabs" role="tablist" aria-orientation="vertical">
+                <button
+                  type="button"
+                  id="dashboardTabDrive"
+                  class="admin-tab-btn active"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="drivePanel"
+                >
+                  My Drive
+                </button>
+                <button
+                  type="button"
+                  id="dashboardTabGroups"
+                  class="admin-tab-btn"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="groupsPanel"
+                >
+                  Groups
+                </button>
+              </div>
+
+              <div class="sidebar-actions" id="driveActions">
+                <!-- The upload goes to the folder that is currently open (or My Drive). -->
+                <input
+                  type="file"
+                  id="fileUploadInput"
+                  class="hidden"
+                  accept=".txt,.md,.csv,.json,.pdf,.png,.jpg,.jpeg,.gif"
+                />
+                <input
+                  type="file"
+                  id="fileVersionUploadInput"
+                  class="hidden"
+                  accept=".txt,.md,.csv,.json,.pdf,.png,.jpg,.jpeg,.gif"
+                />
+                <button type="button" id="uploadFileBtn" class="btn-primary-sm">
+                  <span class="btn-text">↑ Upload File</span>
+                  <span
+                    class="btn-spinner hidden"
+                    id="uploadFileSpinner"
+                  ></span>
+                </button>
+                <button
+                  type="button"
+                  id="openCreateFolderBtn"
+                  class="btn-outline-sm"
+                >
+                  + New Folder
+                </button>
+              </div>
+
+              <div class="sidebar-storage">
+                <div class="sidebar-label">Storage</div>
+                <div class="storage-quota-text" id="quotaUsageText">
+                  Loading storage usage…
+                </div>
+                <div class="quota-bar hidden" id="quotaBar" aria-hidden="true">
+                  <div class="quota-bar-fill" id="quotaBarFill"></div>
+                </div>
+                <button
+                  type="button"
+                  id="quotaRequestOpenBtn"
+                  class="btn-link quota-request-link"
+                >
+                  Request more storage
+                </button>
+              </div>
+
+              <div class="sidebar-account">
+                <div class="storage-user-meta">
+                  <div class="user-avatar-badge">RK</div>
                   <div class="storage-user-email" id="userEmailDisplay"></div>
-                  <div class="storage-quota-text" id="quotaUsageText">
-                    Loading storage usage…
-                  </div>
-                  <div class="quota-bar hidden" id="quotaBar" aria-hidden="true">
-                    <div class="quota-bar-fill" id="quotaBarFill"></div>
-                  </div>
+                </div>
+                <button type="button" class="btn-outline-sm open-change-password-btn">
+                  Change Password
+                </button>
+                <button type="button" id="logoutBtn" class="btn-danger-sm">
+                  <span class="btn-text">Logout</span>
+                  <span class="btn-spinner hidden" id="logoutSpinner"></span>
+                </button>
+                <a
+                  href="http://localhost:8025"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="sidebar-link"
+                >
+                  Mailpit inbox ↗
+                </a>
+              </div>
+            </aside>
+
+            <div class="workspace" id="drivePanel" role="tabpanel" aria-labelledby="dashboardTabDrive">
+              <div class="workspace-topbar">
+                <div class="browser-nav-bar">
                   <button
                     type="button"
-                    id="quotaRequestOpenBtn"
-                    class="btn-link quota-request-link"
+                    id="navigateUpBtn"
+                    class="btn-outline-sm hidden"
+                    title="Go to parent folder"
                   >
-                    Request more storage
+                    ← Back
                   </button>
+                  <span class="breadcrumb-prefix">Path:</span>
+                  <nav
+                    class="breadcrumbs"
+                    id="breadcrumbsContainer"
+                    aria-label="Folder breadcrumb"
+                  >
+                    <button
+                      type="button"
+                      class="breadcrumb-item active"
+                      data-folder-id=""
+                    >
+                      My Drive
+                    </button>
+                  </nav>
                 </div>
-              </div>
-              <div class="storage-topbar-actions">
                 <div class="notifications-wrapper" id="notificationsWrapper">
                   <button
                     type="button"
@@ -636,270 +720,359 @@
                     </div>
                   </div>
                 </div>
+              </div>
 
-                <button type="button" class="btn-outline-sm open-change-password-btn">
-                  Change Password
-                </button>
-                <button type="button" id="logoutBtn" class="btn-danger-sm">
-                  <span class="btn-text">Logout</span>
-                  <span class="btn-spinner hidden" id="logoutSpinner"></span>
+              <!-- Request a storage quota increase -->
+              <div id="quotaRequestPanel" class="create-folder-box hidden">
+                <div class="admin-quota-header">
+                  <div class="admin-quota-title">Request Storage Quota Increase</div>
+                  <div class="admin-quota-subtitle" id="quotaRequestSummary"></div>
+                </div>
+                <p class="quota-request-notice" id="quotaRequestNotice"></p>
+                <form id="quotaRequestForm" class="hidden" novalidate>
+                  <label for="quotaRequestInput" class="form-label">
+                    New total quota (MB)
+                  </label>
+                  <div class="create-folder-row">
+                    <input
+                      type="number"
+                      id="quotaRequestInput"
+                      class="form-input"
+                      step="any"
+                      required
+                    />
+                    <button
+                      type="submit"
+                      id="quotaRequestSubmitBtn"
+                      class="btn-primary-sm"
+                    >
+                      <span class="btn-text">Send Request</span>
+                      <span class="btn-spinner hidden"></span>
+                    </button>
+                  </div>
+                  <div class="quota-input-hint" id="quotaRequestHint"></div>
+                  <span class="field-error" id="quotaRequestError"></span>
+                </form>
+                <ul class="quota-history" id="quotaRequestHistory"></ul>
+                <button type="button" id="quotaRequestCloseBtn" class="btn-outline-sm">
+                  Close
                 </button>
               </div>
-            </div>
 
-            <!-- Request a storage quota increase -->
-            <div id="quotaRequestPanel" class="create-folder-box hidden">
-              <div class="admin-quota-header">
-                <div class="admin-quota-title">Request Storage Quota Increase</div>
-                <div class="admin-quota-subtitle" id="quotaRequestSummary"></div>
-              </div>
-              <p class="quota-request-notice" id="quotaRequestNotice"></p>
-              <form id="quotaRequestForm" class="hidden" novalidate>
-                <label for="quotaRequestInput" class="form-label">
-                  New total quota (MB)
-                </label>
+              <h2 class="current-folder-heading" id="currentFolderTitle">
+                My Drive
+              </h2>
+
+              <!-- Inline Create Folder Form -->
+              <form
+                id="createFolderForm"
+                class="create-folder-box hidden"
+                novalidate
+              >
                 <div class="create-folder-row">
                   <input
-                    type="number"
-                    id="quotaRequestInput"
+                    type="text"
+                    id="newFolderNameInput"
                     class="form-input"
-                    step="any"
+                    placeholder="Enter new folder name (e.g. Documents)"
+                    maxlength="100"
                     required
                   />
                   <button
                     type="submit"
-                    id="quotaRequestSubmitBtn"
+                    id="createFolderSubmitBtn"
                     class="btn-primary-sm"
                   >
-                    <span class="btn-text">Send Request</span>
-                    <span class="btn-spinner hidden"></span>
+                    <span class="btn-text">Create</span>
+                    <span
+                      class="btn-spinner hidden"
+                      id="createFolderSpinner"
+                    ></span>
+                  </button>
+                  <button
+                    type="button"
+                    id="cancelCreateFolderBtn"
+                    class="btn-outline-sm"
+                  >
+                    Cancel
                   </button>
                 </div>
-                <div class="quota-input-hint" id="quotaRequestHint"></div>
-                <span class="field-error" id="quotaRequestError"></span>
+                <span class="field-error" id="newFolderNameError"></span>
               </form>
-              <ul class="quota-history" id="quotaRequestHistory"></ul>
-              <button type="button" id="quotaRequestCloseBtn" class="btn-outline-sm">
-                Close
+
+              <!-- Inline Rename Folder Form -->
+              <form
+                id="renameFolderForm"
+                class="create-folder-box rename-box hidden"
+                novalidate
+              >
+                <div class="rename-form-label" id="renameFolderLabel">
+                  Rename folder
+                </div>
+                <div class="create-folder-row">
+                  <input
+                    type="text"
+                    id="renameFolderNameInput"
+                    class="form-input"
+                    placeholder="Enter new folder name"
+                    maxlength="100"
+                    required
+                  />
+                  <button
+                    type="submit"
+                    id="renameFolderSubmitBtn"
+                    class="btn-primary-sm"
+                  >
+                    <span class="btn-text">Save</span>
+                    <span
+                      class="btn-spinner hidden"
+                      id="renameFolderSpinner"
+                    ></span>
+                  </button>
+                  <button
+                    type="button"
+                    id="cancelRenameFolderBtn"
+                    class="btn-outline-sm"
+                  >
+                    Cancel
+                  </button>
+                </div>
+                <span class="field-error" id="renameFolderNameError"></span>
+              </form>
+
+              <!-- Inline Rename File Form -->
+              <form
+                id="renameFileForm"
+                class="create-folder-box rename-box hidden"
+                novalidate
+              >
+                <div class="rename-form-label" id="renameFileLabel">
+                  Rename file
+                </div>
+                <div class="create-folder-row">
+                  <input
+                    type="text"
+                    id="renameFileNameInput"
+                    class="form-input"
+                    placeholder="Enter new file name"
+                    maxlength="255"
+                    required
+                  />
+                  <button
+                    type="submit"
+                    id="renameFileSubmitBtn"
+                    class="btn-primary-sm"
+                  >
+                    <span class="btn-text">Save</span>
+                    <span
+                      class="btn-spinner hidden"
+                      id="renameFileSpinner"
+                    ></span>
+                  </button>
+                  <button
+                    type="button"
+                    id="cancelRenameFileBtn"
+                    class="btn-outline-sm"
+                  >
+                    Cancel
+                  </button>
+                </div>
+                <span class="field-error" id="renameFileNameError"></span>
+              </form>
+
+              <!-- Folder & File Contents -->
+              <div id="folderLoadingState" class="folder-loading hidden">
+                Loading directory contents...
+              </div>
+
+              <div id="folderEmptyState" class="folder-empty hidden">
+                <svg
+                  class="empty-folder-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                >
+                  <path
+                    d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"
+                  />
+                </svg>
+                <p class="empty-title">This folder is empty</p>
+                <div class="file-drop-idle">
+                  <p class="empty-subtitle">
+                    <button type="button" id="emptyCreateFolderBtn" class="btn-link">Create a new folder</button>
+                    or
+                    <button type="button" id="emptyUploadFileBtn" class="btn-link">upload a file</button>
+                    to get started.
+                  </p>
+                  <p class="empty-subtitle empty-drop-tip">You can also drag and drop a file here.</p>
+                </div>
+                <p class="empty-subtitle file-drop-active"></p>
+              </div>
+
+              <div id="folderItemsList" class="folder-items-list"></div>
+
+              <button type="button" id="fileDropZone" class="file-drop-zone">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2" />
+                  <path d="M12 12v9" />
+                  <path d="m16 16-4-4-4 4" />
+                </svg>
+                <span class="file-drop-idle">Drag and drop a file here or click to choose one</span>
+                <span class="file-drop-active"></span>
               </button>
             </div>
 
-            <!-- Breadcrumb & Navigation Bar -->
-            <div class="browser-nav-bar">
-              <button
-                type="button"
-                id="navigateUpBtn"
-                class="btn-outline-sm hidden"
-                title="Go to parent folder"
-              >
-                ← Back
-              </button>
-              <span class="breadcrumb-prefix">Path:</span>
-              <nav
-                class="breadcrumbs"
-                id="breadcrumbsContainer"
-                aria-label="Folder breadcrumb"
-              >
-                <button
-                  type="button"
-                  class="breadcrumb-item active"
-                  data-folder-id=""
-                >
-                  My Drive
-                </button>
-              </nav>
-            </div>
+            <div class="workspace hidden" id="groupsPanel" role="tabpanel" aria-labelledby="dashboardTabGroups">
+              <div id="groupsListView">
+                <h2 class="current-folder-heading">Groups</h2>
 
-            <!-- Toolbar -->
-            <div class="browser-toolbar">
-              <h2 class="current-folder-heading" id="currentFolderTitle">
-                My Drive
-              </h2>
-              <div class="toolbar-actions">
-                <!-- The upload goes to the folder that is currently open (or My Drive). -->
-                <input
-                  type="file"
-                  id="fileUploadInput"
-                  class="hidden"
-                  accept=".txt,.md,.csv,.json,.pdf,.png,.jpg,.jpeg,.gif"
-                />
-                <input
-                  type="file"
-                  id="fileVersionUploadInput"
-                  class="hidden"
-                  accept=".txt,.md,.csv,.json,.pdf,.png,.jpg,.jpeg,.gif"
-                />
-                <button type="button" id="uploadFileBtn" class="btn-outline-sm">
-                  <span class="btn-text">↑ Upload File</span>
-                  <span
-                    class="btn-spinner hidden"
-                    id="uploadFileSpinner"
-                  ></span>
+                <form id="createGroupForm" class="create-folder-box" novalidate>
+                  <label for="newGroupNameInput" class="form-label">
+                    New group
+                  </label>
+                  <div class="create-folder-row">
+                    <input
+                      type="text"
+                      id="newGroupNameInput"
+                      class="form-input"
+                      placeholder="Enter group name (e.g. Project team)"
+                      maxlength="100"
+                      autocomplete="off"
+                      aria-describedby="newGroupNameError"
+                      required
+                    />
+                    <button type="submit" id="createGroupSubmitBtn" class="btn-primary-sm">
+                      <span class="btn-text">Create Group</span>
+                      <span class="btn-spinner hidden"></span>
+                    </button>
+                  </div>
+                  <span class="field-error" id="newGroupNameError"></span>
+                </form>
+
+                <div id="groupsLoading" class="folder-loading hidden">
+                  Loading groups...
+                </div>
+                <div id="groupsEmpty" class="folder-empty hidden">
+                  <p class="empty-title">You are not in any group yet</p>
+                  <p class="empty-subtitle">
+                    Create a group above, then add people to it by email.
+                  </p>
+                </div>
+                <div id="groupsList" class="folder-items-list"></div>
+              </div>
+
+              <div id="groupDetailView" class="hidden">
+                <button type="button" id="groupBackBtn" class="btn-outline-sm group-back-btn">
+                  ← All groups
                 </button>
-                <button
-                  type="button"
-                  id="openCreateFolderBtn"
-                  class="btn-primary-sm"
+                <h2 class="current-folder-heading" id="groupDetailName" tabindex="-1"></h2>
+                <p class="group-detail-meta" id="groupDetailMeta"></p>
+
+                <form id="addMemberForm" class="create-folder-box hidden" novalidate>
+                  <label for="newMemberEmailInput" class="form-label">
+                    Add member
+                  </label>
+                  <div class="create-folder-row">
+                    <input
+                      type="email"
+                      id="newMemberEmailInput"
+                      class="form-input"
+                      placeholder="user@example.com"
+                      maxlength="254"
+                      autocomplete="off"
+                      aria-describedby="newMemberEmailError"
+                      required
+                    />
+                    <button type="submit" id="addMemberSubmitBtn" class="btn-primary-sm">
+                      <span class="btn-text">Add Member</span>
+                      <span class="btn-spinner hidden"></span>
+                    </button>
+                  </div>
+                  <span class="field-error" id="newMemberEmailError"></span>
+                </form>
+
+                <div id="groupMembersList" class="folder-items-list"></div>
+
+                <dialog
+                  id="removeMemberDialog"
+                  class="confirm-dialog"
+                  aria-labelledby="removeMemberTitle"
+                  aria-describedby="removeMemberText"
                 >
-                  + New Folder
-                </button>
+                  <form method="dialog">
+                    <h3 class="confirm-dialog-title" id="removeMemberTitle">Remove member?</h3>
+                    <p class="confirm-dialog-text" id="removeMemberText"></p>
+                    <div class="confirm-dialog-actions">
+                      <button type="submit" value="cancel" class="btn-outline-sm" autofocus>
+                        Cancel
+                      </button>
+                      <button type="submit" value="remove" class="btn-danger-sm">
+                        Remove
+                      </button>
+                    </div>
+                  </form>
+                </dialog>
               </div>
             </div>
-
-            <!-- Inline Create Folder Form -->
-            <form
-              id="createFolderForm"
-              class="create-folder-box hidden"
-              novalidate
-            >
-              <div class="create-folder-row">
-                <input
-                  type="text"
-                  id="newFolderNameInput"
-                  class="form-input"
-                  placeholder="Enter new folder name (e.g. Documents)"
-                  maxlength="100"
-                  required
-                />
-                <button
-                  type="submit"
-                  id="createFolderSubmitBtn"
-                  class="btn-primary-sm"
-                >
-                  <span class="btn-text">Create</span>
-                  <span
-                    class="btn-spinner hidden"
-                    id="createFolderSpinner"
-                  ></span>
-                </button>
-                <button
-                  type="button"
-                  id="cancelCreateFolderBtn"
-                  class="btn-outline-sm"
-                >
-                  Cancel
-                </button>
-              </div>
-              <span class="field-error" id="newFolderNameError"></span>
-            </form>
-
-            <!-- Inline Rename Folder Form -->
-            <form
-              id="renameFolderForm"
-              class="create-folder-box rename-box hidden"
-              novalidate
-            >
-              <div class="rename-form-label" id="renameFolderLabel">
-                Rename folder
-              </div>
-              <div class="create-folder-row">
-                <input
-                  type="text"
-                  id="renameFolderNameInput"
-                  class="form-input"
-                  placeholder="Enter new folder name"
-                  maxlength="100"
-                  required
-                />
-                <button
-                  type="submit"
-                  id="renameFolderSubmitBtn"
-                  class="btn-primary-sm"
-                >
-                  <span class="btn-text">Save</span>
-                  <span
-                    class="btn-spinner hidden"
-                    id="renameFolderSpinner"
-                  ></span>
-                </button>
-                <button
-                  type="button"
-                  id="cancelRenameFolderBtn"
-                  class="btn-outline-sm"
-                >
-                  Cancel
-                </button>
-              </div>
-              <span class="field-error" id="renameFolderNameError"></span>
-            </form>
-
-            <!-- Inline Rename File Form -->
-            <form
-              id="renameFileForm"
-              class="create-folder-box rename-box hidden"
-              novalidate
-            >
-              <div class="rename-form-label" id="renameFileLabel">
-                Rename file
-              </div>
-              <div class="create-folder-row">
-                <input
-                  type="text"
-                  id="renameFileNameInput"
-                  class="form-input"
-                  placeholder="Enter new file name"
-                  maxlength="255"
-                  required
-                />
-                <button
-                  type="submit"
-                  id="renameFileSubmitBtn"
-                  class="btn-primary-sm"
-                >
-                  <span class="btn-text">Save</span>
-                  <span
-                    class="btn-spinner hidden"
-                    id="renameFileSpinner"
-                  ></span>
-                </button>
-                <button
-                  type="button"
-                  id="cancelRenameFileBtn"
-                  class="btn-outline-sm"
-                >
-                  Cancel
-                </button>
-              </div>
-              <span class="field-error" id="renameFileNameError"></span>
-            </form>
-
-            <!-- Folder & File Contents -->
-            <div id="folderLoadingState" class="folder-loading hidden">
-              Loading directory contents...
-            </div>
-
-            <div id="folderEmptyState" class="folder-empty hidden">
-              <svg
-                class="empty-folder-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-              >
-                <path
-                  d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"
-                />
-              </svg>
-              <p class="empty-title">This folder is empty</p>
-              <p class="empty-subtitle">
-                Create a new folder to start organizing your content.
-              </p>
-            </div>
-
-            <div id="folderItemsList" class="folder-items-list"></div>
           </div>
 
           <!-- 3b. ADMIN PANEL -->
-          <div id="adminSection" class="auth-section hidden">
-            <div class="storage-topbar">
-              <div class="storage-user-meta">
-                <div class="user-avatar-badge admin-avatar-badge">A</div>
-                <div>
-                  <div class="storage-user-email" id="adminEmailDisplay"></div>
-                  <div class="storage-quota-text">Administrator Panel</div>
-                </div>
+          <div id="adminSection" class="auth-section app-shell hidden">
+            <aside class="sidebar">
+              <div class="logo">
+                <img class="logo-icon" src="assets/stashr_logo.png" alt="" />
+                <span class="logo-text">Stashr</span>
               </div>
-              <div class="storage-topbar-actions">
+
+              <!-- Admin Navigation Tabs -->
+              <div class="admin-tabs" role="tablist" aria-orientation="vertical">
+                <button
+                  type="button"
+                  id="adminTabUsers"
+                  class="admin-tab-btn active"
+                  role="tab"
+                  aria-selected="true"
+                >
+                  Users &amp; Storage
+                </button>
+                <button
+                  type="button"
+                  id="adminTabQuotaRequests"
+                  class="admin-tab-btn"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  Quota Requests
+                  <span id="adminQuotaRequestsCount" class="bell-badge hidden">0</span>
+                </button>
+                <button
+                  type="button"
+                  id="adminTabNotifications"
+                  class="admin-tab-btn"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  Notifications
+                </button>
+              </div>
+
+              <div class="sidebar-account">
+                <div class="storage-user-meta">
+                  <div class="user-avatar-badge admin-avatar-badge">A</div>
+                  <div>
+                    <div class="storage-user-email" id="adminEmailDisplay"></div>
+                    <div class="storage-quota-text">Administrator Panel</div>
+                  </div>
+                </div>
                 <button type="button" class="btn-outline-sm open-change-password-btn">
                   Change Password
                 </button>
@@ -910,202 +1083,183 @@
                     id="adminLogoutSpinner"
                   ></span>
                 </button>
-              </div>
-            </div>
-
-            <!-- Admin Navigation Tabs -->
-            <div class="admin-tabs" role="tablist">
-              <button
-                type="button"
-                id="adminTabUsers"
-                class="admin-tab-btn active"
-                role="tab"
-                aria-selected="true"
-              >
-                Users &amp; Storage
-              </button>
-              <button
-                type="button"
-                id="adminTabQuotaRequests"
-                class="admin-tab-btn"
-                role="tab"
-                aria-selected="false"
-              >
-                Quota Requests
-                <span id="adminQuotaRequestsCount" class="bell-badge hidden">0</span>
-              </button>
-              <button
-                type="button"
-                id="adminTabNotifications"
-                class="admin-tab-btn"
-                role="tab"
-                aria-selected="false"
-              >
-                Notifications
-              </button>
-            </div>
-
-            <!-- Tab 1: Users & Storage -->
-            <div id="adminUsersPanel" class="admin-tab-panel">
-              <!-- Summary Stats -->
-              <div class="admin-stats-grid">
-                <div class="admin-stat-card">
-                  <span class="admin-stat-label">Total Users</span>
-                  <strong class="admin-stat-value" id="adminStatUsers">0</strong>
-                </div>
-                <div class="admin-stat-card">
-                  <span class="admin-stat-label">Total Used</span>
-                  <strong class="admin-stat-value" id="adminStatUsed">0 B</strong>
-                </div>
-                <div class="admin-stat-card">
-                  <span class="admin-stat-label">Total Allocated</span>
-                  <strong class="admin-stat-value" id="adminStatQuota">0 B</strong>
-                </div>
-              </div>
-
-              <!-- Search & Refresh Toolbar -->
-              <div class="admin-toolbar">
-                <input
-                  type="search"
-                  id="adminUserSearchInput"
-                  class="form-input admin-search-input"
-                  placeholder="Search users by name or email..."
-                />
-                <button
-                  type="button"
-                  id="adminRefreshUsersBtn"
-                  class="btn-outline-sm"
+                <a
+                  href="http://localhost:8025"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="sidebar-link"
                 >
-                  ↻ Refresh
-                </button>
+                  Mailpit inbox ↗
+                </a>
               </div>
+            </aside>
 
-              <!-- Inline Edit Storage Quota Form -->
-              <form
-                id="adminQuotaForm"
-                class="create-folder-box admin-quota-box hidden"
-                novalidate
-              >
-                <div class="admin-quota-header">
-                  <div>
-                    <div class="admin-quota-title" id="adminQuotaTargetTitle">
-                      Edit Storage Quota
-                    </div>
-                    <div class="admin-quota-subtitle" id="adminQuotaTargetMeta"></div>
+            <div class="workspace">
+              <!-- Tab 1: Users & Storage -->
+              <div id="adminUsersPanel" class="admin-tab-panel">
+                <h2 class="section-heading">Users &amp; Storage</h2>
+                <!-- Summary Stats -->
+                <div class="admin-stats-grid">
+                  <div class="admin-stat-card">
+                    <span class="admin-stat-label">Total Users</span>
+                    <strong class="admin-stat-value" id="adminStatUsers">0</strong>
+                  </div>
+                  <div class="admin-stat-card">
+                    <span class="admin-stat-label">Total Used</span>
+                    <strong class="admin-stat-value" id="adminStatUsed">0 B</strong>
+                  </div>
+                  <div class="admin-stat-card">
+                    <span class="admin-stat-label">Total Allocated</span>
+                    <strong class="admin-stat-value" id="adminStatQuota">0 B</strong>
                   </div>
                 </div>
-                <div class="admin-quota-presets">
-                  <span class="admin-presets-label">Quick adjust:</span>
-                  <button type="button" class="btn-outline-sm admin-preset-btn" data-add-mb="-1024">−1 GB</button>
-                  <button type="button" class="btn-outline-sm admin-preset-btn" data-add-mb="-100">−100 MB</button>
-                  <button type="button" class="btn-outline-sm admin-preset-btn" data-add-mb="100">+100 MB</button>
-                  <button type="button" class="btn-outline-sm admin-preset-btn" data-add-mb="1024">+1 GB</button>
-                </div>
-                <div class="create-folder-row">
-                  <div class="admin-quota-input-group">
-                    <label for="adminNewQuotaMbInput" class="form-label">
-                      New Total Quota (MB)
-                    </label>
-                    <input
-                      type="number"
-                      id="adminNewQuotaMbInput"
-                      class="form-input"
-                      step="any"
-                      required
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    id="adminQuotaSubmitBtn"
-                    class="btn-primary-sm"
-                  >
-                    <span class="btn-text">Save Quota</span>
-                    <span
-                      class="btn-spinner hidden"
-                      id="adminQuotaSpinner"
-                    ></span>
-                  </button>
+
+                <!-- Search & Refresh Toolbar -->
+                <div class="admin-toolbar">
+                  <input
+                    type="search"
+                    id="adminUserSearchInput"
+                    class="form-input admin-search-input"
+                    placeholder="Search users by name or email..."
+                  />
                   <button
                     type="button"
-                    id="adminQuotaCancelBtn"
+                    id="adminRefreshUsersBtn"
                     class="btn-outline-sm"
                   >
-                    Cancel
+                    ↻ Refresh
                   </button>
                 </div>
-                <div class="quota-input-hint" id="adminQuotaHint"></div>
-                <div class="quota-input-warning hidden" id="adminQuotaWarning"></div>
-                <span class="field-error" id="adminQuotaError"></span>
-              </form>
 
-              <!-- Loading / Empty / Users List -->
-              <div id="adminUsersLoading" class="folder-loading hidden">
-                Loading users...
-              </div>
-
-              <div id="adminUsersEmpty" class="folder-empty hidden">
-                <p class="empty-title">No matching users found</p>
-                <p class="empty-subtitle">
-                  Try clearing your search filter or refreshing the list.
-                </p>
-              </div>
-
-              <div id="adminUsersList" class="admin-users-list"></div>
-            </div>
-
-            <!-- Tab 2: Quota Requests -->
-            <div id="adminQuotaRequestsPanel" class="admin-tab-panel hidden">
-              <div class="admin-toolbar">
-                <select
-                  id="adminQuotaRequestFilter"
-                  class="form-input admin-search-input"
-                  aria-label="Filter requests by status"
+                <!-- Inline Edit Storage Quota Form -->
+                <form
+                  id="adminQuotaForm"
+                  class="create-folder-box admin-quota-box hidden"
+                  novalidate
                 >
-                  <option value="pending">Pending requests</option>
-                  <option value="">All requests (history)</option>
-                  <option value="approved">Approved</option>
-                  <option value="rejected">Rejected</option>
-                </select>
-                <button
-                  type="button"
-                  id="adminRefreshQuotaRequestsBtn"
-                  class="btn-outline-sm"
-                >
-                  ↻ Refresh
-                </button>
-              </div>
-              <div id="adminQuotaRequestsLoading" class="folder-loading hidden">
-                Loading quota requests...
-              </div>
-              <div id="adminQuotaRequestsEmpty" class="folder-empty hidden">
-                <p class="empty-title">No quota requests to show</p>
-                <p class="empty-subtitle">
-                  Requests from users appear here for you to approve or reject.
-                </p>
-              </div>
-              <div id="adminQuotaRequestsList" class="admin-users-list"></div>
-            </div>
+                  <div class="admin-quota-header">
+                    <div>
+                      <div class="admin-quota-title" id="adminQuotaTargetTitle">
+                        Edit Storage Quota
+                      </div>
+                      <div class="admin-quota-subtitle" id="adminQuotaTargetMeta"></div>
+                    </div>
+                  </div>
+                  <div class="admin-quota-presets">
+                    <span class="admin-presets-label">Quick adjust:</span>
+                    <button type="button" class="btn-outline-sm admin-preset-btn" data-add-mb="-1024">−1 GB</button>
+                    <button type="button" class="btn-outline-sm admin-preset-btn" data-add-mb="-100">−100 MB</button>
+                    <button type="button" class="btn-outline-sm admin-preset-btn" data-add-mb="100">+100 MB</button>
+                    <button type="button" class="btn-outline-sm admin-preset-btn" data-add-mb="1024">+1 GB</button>
+                  </div>
+                  <div class="create-folder-row">
+                    <div class="admin-quota-input-group">
+                      <label for="adminNewQuotaMbInput" class="form-label">
+                        New Total Quota (MB)
+                      </label>
+                      <input
+                        type="number"
+                        id="adminNewQuotaMbInput"
+                        class="form-input"
+                        step="any"
+                        required
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      id="adminQuotaSubmitBtn"
+                      class="btn-primary-sm"
+                    >
+                      <span class="btn-text">Save Quota</span>
+                      <span
+                        class="btn-spinner hidden"
+                        id="adminQuotaSpinner"
+                      ></span>
+                    </button>
+                    <button
+                      type="button"
+                      id="adminQuotaCancelBtn"
+                      class="btn-outline-sm"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                  <div class="quota-input-hint" id="adminQuotaHint"></div>
+                  <div class="quota-input-warning hidden" id="adminQuotaWarning"></div>
+                  <span class="field-error" id="adminQuotaError"></span>
+                </form>
 
-            <!-- Tab 3: Notifications (Placeholder) -->
-            <div id="adminNotificationsPanel" class="admin-tab-panel hidden">
-              <div class="folder-empty admin-notifications-placeholder">
-                <svg
-                  class="empty-folder-icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                </svg>
-                <p class="empty-title">Notifications Coming Soon</p>
-                <p class="empty-subtitle">
-                  System alerts and security notifications will appear here once
-                  implemented.
-                </p>
+                <!-- Loading / Empty / Users List -->
+                <div id="adminUsersLoading" class="folder-loading hidden">
+                  Loading users...
+                </div>
+
+                <div id="adminUsersEmpty" class="folder-empty hidden">
+                  <p class="empty-title">No matching users found</p>
+                  <p class="empty-subtitle">
+                    Try clearing your search filter or refreshing the list.
+                  </p>
+                </div>
+
+                <div id="adminUsersList" class="admin-users-list"></div>
+              </div>
+
+              <!-- Tab 2: Quota Requests -->
+              <div id="adminQuotaRequestsPanel" class="admin-tab-panel hidden">
+                <h2 class="section-heading">Quota Requests</h2>
+                <div class="admin-toolbar">
+                  <select
+                    id="adminQuotaRequestFilter"
+                    class="form-input admin-search-input"
+                    aria-label="Filter requests by status"
+                  >
+                    <option value="pending">Pending requests</option>
+                    <option value="">All requests (history)</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                  </select>
+                  <button
+                    type="button"
+                    id="adminRefreshQuotaRequestsBtn"
+                    class="btn-outline-sm"
+                  >
+                    ↻ Refresh
+                  </button>
+                </div>
+                <div id="adminQuotaRequestsLoading" class="folder-loading hidden">
+                  Loading quota requests...
+                </div>
+                <div id="adminQuotaRequestsEmpty" class="folder-empty hidden">
+                  <p class="empty-title">No quota requests to show</p>
+                  <p class="empty-subtitle">
+                    Requests from users appear here for you to approve or reject.
+                  </p>
+                </div>
+                <div id="adminQuotaRequestsList" class="admin-users-list"></div>
+              </div>
+
+              <!-- Tab 3: Notifications (Placeholder) -->
+              <div id="adminNotificationsPanel" class="admin-tab-panel hidden">
+                <h2 class="section-heading">Notifications</h2>
+                <div class="folder-empty admin-notifications-placeholder">
+                  <svg
+                    class="empty-folder-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                  </svg>
+                  <p class="empty-title">Notifications Coming Soon</p>
+                  <p class="empty-subtitle">
+                    System alerts and security notifications will appear here once
+                    implemented.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -1314,11 +1468,40 @@
       </main>
     </div>
 
+    <button type="button" id="themeToggle" class="theme-toggle" aria-label="Switch theme">
+      <svg
+        class="icon-sun"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+      </svg>
+      <svg
+        class="icon-moon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+      </svg>
+    </button>
+
     <script src="validation.js"></script>
     <script src="secure-session.js"></script>
     <script src="api.js"></script>
     <script src="app.js"></script>
     <script src="account.js"></script>
     <script src="quota-requests.js"></script>
+    <script src="groups.js"></script>
+    <script src="file-drop.js"></script>
   </body>
 </html>
