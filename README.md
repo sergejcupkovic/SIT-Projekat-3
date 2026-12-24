@@ -95,6 +95,7 @@ docker compose ps
 - `storage_service` (gRPC StorageService on port 50052)
 - `stashr_object_store` (SeaweedFS, file contents)
 - `notifications_service` (gRPC NotificationsService on port 50053) and `stashr_cassandra` (its database)
+- `sharing_service` (gRPC SharingService on port 50054) and `stashr_neo4j` (its graph database)
 - `api_gateway` (HTTPS REST API Gateway on port 8443)
 - `frontend` (Nginx HTTPS frontend on port 3000)
 
@@ -103,6 +104,7 @@ docker compose ps
 - **API Gateway**: https://localhost:8443
 - **gRPC services (debugging only)**: `localhost:50051`, `localhost:50052` (plaintext, reflection enabled)
 - **Mailpit Web UI**: http://localhost:8025
+- **Neo4j Browser (localhost only, for debugging)**: http://localhost:7474 (user `neo4j`, password `NEO4J_PASSWORD`, default `stashr-dev-secret`)
 - **Object store (S3 API / web UI, localhost only, for debugging)**: `localhost:9000` / http://localhost:9001
 
 ### Step 6: Try it out
@@ -203,6 +205,7 @@ Everything else (timeouts, allowed file types, internal sizes) is a constant in 
 | `rate_limit_per_second` / `rate_limit_burst` | 1 / 20 | Gateway request rate per user (per IP when not logged in) |
 | `grpc_request_timeout` / `grpc_slow_request_timeout` | 10s / 45s | Longest one call between services may take (the slow one is for the integrity check) |
 | `grpc_quota_request_timeout` | 3s | The same for the quota calls of storage-service |
+| `grpc_user_lookup_timeout` | 3s | The same for the user lookup of sharing-service |
 | `grpc_connect_timeout` / `grpc_reconnect_max_backoff` | 5s / 5s | Connecting and reconnecting to a service |
 | `grpc_keepalive_time` / `grpc_keepalive_timeout` | 30s / 10s | Checking that an idle connection is alive |
 | `grpc_retry_max_attempts` | 3 | Attempts for read-only calls when a service is unavailable |
@@ -214,7 +217,7 @@ Durations use Go syntax (`30s`, `15m`, `24h`); there is no `d` unit. The fronten
 quota and the minimum password length from `GET /api/config/limits`.
 
 ### Applying changes
-- Edited `config.yaml`: `docker compose restart users-service storage-service api-gateway`, then reload the page
+- Edited `config.yaml`: `docker compose restart users-service storage-service sharing-service api-gateway`, then reload the page
 - Edited `.env`: `docker compose up -d`
 - Edited Go or frontend code: `docker compose up -d --build`
 - Edited a `.proto` file: `bash proto/generate.sh`, then `docker compose up -d --build`
@@ -312,6 +315,8 @@ have accounts; the gateway rate limit slows that down but does not prevent it.
 | :--- | :--- |
 | `storage-service` | Every rpc requires a valid HS256 session JWT: missing, forged or expired token → `401`; restricted token (expired password) or a role other than `RK` → `403`. Folder operations also check that the caller owns the folder. |
 | `users-service` quota rpcs | `users.QuotaService` has no REST binding, so the gateway never exposes it. Each call must carry the caller's session JWT (storage-service forwards the user's own) and only touches the quota of the user in that token. |
+| `sharing-service` | Same token rules as `storage-service`. Only the owner and members can see a group (anyone else gets `404`), and only the owner can add or remove members (`403` for a member). |
+| `users-service` directory rpc | `users.UserDirectoryService` has no REST binding either. It needs the session JWT of a regular user and returns only the ID, name and email of verified regular users. |
 | api-gateway upload route | `POST /api/files/upload` rejects a missing, forged or expired JWT with `401` before reading the body. |
 | Frontend | The dashboard is only shown for a session with role `RK`; otherwise the login screen is shown. |
 | Client state | The session (JWT, e-mail, role) is stored in `localStorage` as AES-GCM ciphertext (`frontend/secure-session.js`). The key is non-extractable and kept in IndexedDB; a modified value fails authentication and is discarded. |
@@ -334,6 +339,7 @@ the browser (`frontend/validation.js`) for quick feedback. The server never trus
 | OTP | Exactly 6 digits |
 | Verification, reset and magic-link tokens | 64 lower-case hex characters |
 | Folder name | Letters, digits, space and `. _ - ( )`; 1–100 characters; not only dots |
+| Group name | Same characters and length as a folder name, with at least one letter or digit |
 | Folder / parent IDs | Valid MongoDB ObjectID |
 | File name / type | Same character rule as folder names (max 255); extension whitelist; content must match the extension; not empty; at most `max_upload_bytes` |
 | Storage quota | Within `min_quota_bytes` – `max_quota_bytes`; `default_quota_bytes` must be too (checked at startup) |
@@ -355,10 +361,12 @@ content again, calculates its SHA-256 and compares the two, so a damaged or alte
 cd api-gateway && go test ./...
 cd storage-service && go test ./...
 cd users-service && go test ./...
+cd sharing-service && go test ./...
 cd proto && go test ./...
 ```
 These are plain unit tests of the validation rules, tokens, file checks, the auth check, the rate limiter and the
 calls between services (timeouts, retry, circuit breaker, fallback). They need no running database or other service.
+The one exception is the Neo4j test of `sharing-service`, skipped unless `NEO4J_TEST_URI` and `NEO4J_TEST_PASSWORD` are set.
 
 ---
 
@@ -465,6 +473,7 @@ docker exec -it users_mongodb mongosh users_db --eval "db.users.updateOne({ emai
 - **Go (Golang):** `1.27.3` (primary language for microservices and API Gateway)
 - **Docker & Docker Compose:** Containerization of services and databases
 - **MongoDB (`mongo:7.0`):** Document-oriented NoSQL database for `users-service` and `storage-service`
+- **Neo4j (`neo4j:5.26-community`):** Graph database for `sharing-service` (accessed with `github.com/neo4j/neo4j-go-driver/v6`)
 - **SeaweedFS (`chrislusf/seaweedfs:4.55`):** S3-compatible object store for uploaded file contents (accessed with `github.com/minio/minio-go/v7`)
 - **Mailpit (`axllent/mailpit:v1.15`):** Local SMTP server and Web UI for catching and testing verification emails https://mailpit.axllent.org/
 - **nginx (`nginx:alpine`):** Serves the frontend over HTTPS and proxies `/api` to the gateway over HTTPS

@@ -562,7 +562,30 @@
                 <span class="logo-text">Stashr</span>
               </div>
 
-              <div class="sidebar-actions">
+              <div class="admin-tabs" role="tablist" aria-orientation="vertical">
+                <button
+                  type="button"
+                  id="dashboardTabDrive"
+                  class="admin-tab-btn active"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="drivePanel"
+                >
+                  My Drive
+                </button>
+                <button
+                  type="button"
+                  id="dashboardTabGroups"
+                  class="admin-tab-btn"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="groupsPanel"
+                >
+                  Groups
+                </button>
+              </div>
+
+              <div class="sidebar-actions" id="driveActions">
                 <!-- The upload goes to the folder that is currently open (or My Drive). -->
                 <input
                   type="file"
@@ -632,7 +655,7 @@
               </div>
             </aside>
 
-            <div class="workspace">
+            <div class="workspace" id="drivePanel" role="tabpanel" aria-labelledby="dashboardTabDrive">
               <div class="workspace-topbar">
                 <div class="browser-nav-bar">
                   <button
@@ -875,12 +898,130 @@
                   />
                 </svg>
                 <p class="empty-title">This folder is empty</p>
-                <p class="empty-subtitle">
-                  Create a new folder to start organizing your content.
-                </p>
+                <div class="file-drop-idle">
+                  <p class="empty-subtitle">
+                    <button type="button" id="emptyCreateFolderBtn" class="btn-link">Create a new folder</button>
+                    or
+                    <button type="button" id="emptyUploadFileBtn" class="btn-link">upload a file</button>
+                    to get started.
+                  </p>
+                  <p class="empty-subtitle empty-drop-tip">You can also drag and drop a file here.</p>
+                </div>
+                <p class="empty-subtitle file-drop-active"></p>
               </div>
 
               <div id="folderItemsList" class="folder-items-list"></div>
+
+              <button type="button" id="fileDropZone" class="file-drop-zone">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2" />
+                  <path d="M12 12v9" />
+                  <path d="m16 16-4-4-4 4" />
+                </svg>
+                <span class="file-drop-idle">Drag and drop a file here or click to choose one</span>
+                <span class="file-drop-active"></span>
+              </button>
+            </div>
+
+            <div class="workspace hidden" id="groupsPanel" role="tabpanel" aria-labelledby="dashboardTabGroups">
+              <div id="groupsListView">
+                <h2 class="current-folder-heading">Groups</h2>
+
+                <form id="createGroupForm" class="create-folder-box" novalidate>
+                  <label for="newGroupNameInput" class="form-label">
+                    New group
+                  </label>
+                  <div class="create-folder-row">
+                    <input
+                      type="text"
+                      id="newGroupNameInput"
+                      class="form-input"
+                      placeholder="Enter group name (e.g. Project team)"
+                      maxlength="100"
+                      autocomplete="off"
+                      aria-describedby="newGroupNameError"
+                      required
+                    />
+                    <button type="submit" id="createGroupSubmitBtn" class="btn-primary-sm">
+                      <span class="btn-text">Create Group</span>
+                      <span class="btn-spinner hidden"></span>
+                    </button>
+                  </div>
+                  <span class="field-error" id="newGroupNameError"></span>
+                </form>
+
+                <div id="groupsLoading" class="folder-loading hidden">
+                  Loading groups...
+                </div>
+                <div id="groupsEmpty" class="folder-empty hidden">
+                  <p class="empty-title">You are not in any group yet</p>
+                  <p class="empty-subtitle">
+                    Create a group above, then add people to it by email.
+                  </p>
+                </div>
+                <div id="groupsList" class="folder-items-list"></div>
+              </div>
+
+              <div id="groupDetailView" class="hidden">
+                <button type="button" id="groupBackBtn" class="btn-outline-sm group-back-btn">
+                  ← All groups
+                </button>
+                <h2 class="current-folder-heading" id="groupDetailName" tabindex="-1"></h2>
+                <p class="group-detail-meta" id="groupDetailMeta"></p>
+
+                <form id="addMemberForm" class="create-folder-box hidden" novalidate>
+                  <label for="newMemberEmailInput" class="form-label">
+                    Add member
+                  </label>
+                  <div class="create-folder-row">
+                    <input
+                      type="email"
+                      id="newMemberEmailInput"
+                      class="form-input"
+                      placeholder="user@example.com"
+                      maxlength="254"
+                      autocomplete="off"
+                      aria-describedby="newMemberEmailError"
+                      required
+                    />
+                    <button type="submit" id="addMemberSubmitBtn" class="btn-primary-sm">
+                      <span class="btn-text">Add Member</span>
+                      <span class="btn-spinner hidden"></span>
+                    </button>
+                  </div>
+                  <span class="field-error" id="newMemberEmailError"></span>
+                </form>
+
+                <div id="groupMembersList" class="folder-items-list"></div>
+
+                <dialog
+                  id="removeMemberDialog"
+                  class="confirm-dialog"
+                  aria-labelledby="removeMemberTitle"
+                  aria-describedby="removeMemberText"
+                >
+                  <form method="dialog">
+                    <h3 class="confirm-dialog-title" id="removeMemberTitle">Remove member?</h3>
+                    <p class="confirm-dialog-text" id="removeMemberText"></p>
+                    <div class="confirm-dialog-actions">
+                      <button type="submit" value="cancel" class="btn-outline-sm" autofocus>
+                        Cancel
+                      </button>
+                      <button type="submit" value="remove" class="btn-danger-sm">
+                        Remove
+                      </button>
+                    </div>
+                  </form>
+                </dialog>
+              </div>
             </div>
           </div>
 
@@ -1360,5 +1501,7 @@
     <script src="app.js"></script>
     <script src="account.js"></script>
     <script src="quota-requests.js"></script>
+    <script src="groups.js"></script>
+    <script src="file-drop.js"></script>
   </body>
 </html>

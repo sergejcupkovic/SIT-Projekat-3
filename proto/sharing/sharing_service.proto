@@ -1,0 +1,95 @@
+syntax = "proto3";
+
+package sharing;
+
+option go_package = "stashr/proto/sharing;sharingpb";
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+service SharingService {
+  rpc CreateGroup(CreateGroupRequest) returns (GroupInfo) {
+    option (google.api.http) = {
+      post: "/api/groups"
+      body: "*"
+    };
+  }
+
+  rpc ListMyGroups(ListMyGroupsRequest) returns (ListMyGroupsResponse) {
+    option (google.api.http) = {
+      get: "/api/groups"
+    };
+  }
+
+  rpc GetGroup(GetGroupRequest) returns (GroupDetails) {
+    option (google.api.http) = {
+      get: "/api/groups/{group_id}"
+    };
+  }
+
+  rpc AddMember(AddMemberRequest) returns (GroupMember) {
+    option (google.api.http) = {
+      post: "/api/groups/{group_id}/members"
+      body: "*"
+    };
+  }
+
+  rpc RemoveMember(RemoveMemberRequest) returns (RemoveMemberResponse) {
+    option (google.api.http) = {
+      delete: "/api/groups/{group_id}/members/{user_id}"
+    };
+  }
+}
+
+message CreateGroupRequest {
+  string name = 1;
+}
+
+message ListMyGroupsRequest {}
+
+message GetGroupRequest {
+  string group_id = 1;
+}
+
+message AddMemberRequest {
+  string group_id = 1;
+  string email = 2;
+}
+
+message RemoveMemberRequest {
+  string group_id = 1;
+  string user_id = 2;
+}
+
+message GroupInfo {
+  string id = 1;
+  string name = 2;
+  string owner_id = 3;
+  string owner_email = 4;
+  bool is_owner = 5;
+  int32 member_count = 6;
+  google.protobuf.Timestamp created_at = 7;
+  string owner_first_name = 8;
+  string owner_last_name = 9;
+}
+
+message GroupMember {
+  string user_id = 1;
+  string email = 2;
+  string first_name = 3;
+  string last_name = 4;
+  google.protobuf.Timestamp added_at = 5;
+}
+
+message ListMyGroupsResponse {
+  repeated GroupInfo groups = 1;
+}
+
+message GroupDetails {
+  GroupInfo group = 1;
+  repeated GroupMember members = 2;
+}
+
+message RemoveMemberResponse {
+  string message = 1;
+}

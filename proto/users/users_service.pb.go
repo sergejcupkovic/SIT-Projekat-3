@@ -37,6 +37,50 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type FindUserByEmailRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FindUserByEmailRequest) Reset() {
+	*x = FindUserByEmailRequest{}
+	mi := &file_users_users_service_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FindUserByEmailRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FindUserByEmailRequest) ProtoMessage() {}
+
+func (x *FindUserByEmailRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_users_users_service_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FindUserByEmailRequest.ProtoReflect.Descriptor instead.
+func (*FindUserByEmailRequest) Descriptor() ([]byte, []int) {
+	return file_users_users_service_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *FindUserByEmailRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
 type GetQuotaRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -45,7 +89,7 @@ type GetQuotaRequest struct {
 
 func (x *GetQuotaRequest) Reset() {
 	*x = GetQuotaRequest{}
-	mi := &file_users_users_service_proto_msgTypes[0]
+	mi := &file_users_users_service_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -57,7 +101,7 @@ func (x *GetQuotaRequest) String() string {
 func (*GetQuotaRequest) ProtoMessage() {}
 
 func (x *GetQuotaRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[0]
+	mi := &file_users_users_service_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -70,7 +114,7 @@ func (x *GetQuotaRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetQuotaRequest.ProtoReflect.Descriptor instead.
 func (*GetQuotaRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{0}
+	return file_users_users_service_proto_rawDescGZIP(), []int{1}
 }
 
 type ReserveQuotaRequest struct {
@@ -82,7 +126,7 @@ type ReserveQuotaRequest struct {
 
 func (x *ReserveQuotaRequest) Reset() {
 	*x = ReserveQuotaRequest{}
-	mi := &file_users_users_service_proto_msgTypes[1]
+	mi := &file_users_users_service_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -94,7 +138,7 @@ func (x *ReserveQuotaRequest) String() string {
 func (*ReserveQuotaRequest) ProtoMessage() {}
 
 func (x *ReserveQuotaRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[1]
+	mi := &file_users_users_service_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -107,7 +151,7 @@ func (x *ReserveQuotaRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReserveQuotaRequest.ProtoReflect.Descriptor instead.
 func (*ReserveQuotaRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{1}
+	return file_users_users_service_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *ReserveQuotaRequest) GetSizeBytes() int64 {
@@ -126,7 +170,7 @@ type ReleaseQuotaRequest struct {
 
 func (x *ReleaseQuotaRequest) Reset() {
 	*x = ReleaseQuotaRequest{}
-	mi := &file_users_users_service_proto_msgTypes[2]
+	mi := &file_users_users_service_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -138,7 +182,7 @@ func (x *ReleaseQuotaRequest) String() string {
 func (*ReleaseQuotaRequest) ProtoMessage() {}
 
 func (x *ReleaseQuotaRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[2]
+	mi := &file_users_users_service_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -151,7 +195,7 @@ func (x *ReleaseQuotaRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseQuotaRequest.ProtoReflect.Descriptor instead.
 func (*ReleaseQuotaRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{2}
+	return file_users_users_service_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ReleaseQuotaRequest) GetSizeBytes() int64 {
@@ -174,7 +218,7 @@ type RegisterRequest struct {
 
 func (x *RegisterRequest) Reset() {
 	*x = RegisterRequest{}
-	mi := &file_users_users_service_proto_msgTypes[3]
+	mi := &file_users_users_service_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -186,7 +230,7 @@ func (x *RegisterRequest) String() string {
 func (*RegisterRequest) ProtoMessage() {}
 
 func (x *RegisterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[3]
+	mi := &file_users_users_service_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -199,7 +243,7 @@ func (x *RegisterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterRequest.ProtoReflect.Descriptor instead.
 func (*RegisterRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{3}
+	return file_users_users_service_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *RegisterRequest) GetFirstName() string {
@@ -246,7 +290,7 @@ type VerifyEmailRequest struct {
 
 func (x *VerifyEmailRequest) Reset() {
 	*x = VerifyEmailRequest{}
-	mi := &file_users_users_service_proto_msgTypes[4]
+	mi := &file_users_users_service_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -258,7 +302,7 @@ func (x *VerifyEmailRequest) String() string {
 func (*VerifyEmailRequest) ProtoMessage() {}
 
 func (x *VerifyEmailRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[4]
+	mi := &file_users_users_service_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -271,7 +315,7 @@ func (x *VerifyEmailRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyEmailRequest.ProtoReflect.Descriptor instead.
 func (*VerifyEmailRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{4}
+	return file_users_users_service_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *VerifyEmailRequest) GetToken() string {
@@ -291,7 +335,7 @@ type LoginRequest struct {
 
 func (x *LoginRequest) Reset() {
 	*x = LoginRequest{}
-	mi := &file_users_users_service_proto_msgTypes[5]
+	mi := &file_users_users_service_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -303,7 +347,7 @@ func (x *LoginRequest) String() string {
 func (*LoginRequest) ProtoMessage() {}
 
 func (x *LoginRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[5]
+	mi := &file_users_users_service_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -316,7 +360,7 @@ func (x *LoginRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoginRequest.ProtoReflect.Descriptor instead.
 func (*LoginRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{5}
+	return file_users_users_service_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *LoginRequest) GetEmail() string {
@@ -344,7 +388,7 @@ type VerifyOTPRequest struct {
 
 func (x *VerifyOTPRequest) Reset() {
 	*x = VerifyOTPRequest{}
-	mi := &file_users_users_service_proto_msgTypes[6]
+	mi := &file_users_users_service_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -356,7 +400,7 @@ func (x *VerifyOTPRequest) String() string {
 func (*VerifyOTPRequest) ProtoMessage() {}
 
 func (x *VerifyOTPRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[6]
+	mi := &file_users_users_service_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -369,7 +413,7 @@ func (x *VerifyOTPRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyOTPRequest.ProtoReflect.Descriptor instead.
 func (*VerifyOTPRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{6}
+	return file_users_users_service_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *VerifyOTPRequest) GetEmail() string {
@@ -403,7 +447,7 @@ type ResendOTPRequest struct {
 
 func (x *ResendOTPRequest) Reset() {
 	*x = ResendOTPRequest{}
-	mi := &file_users_users_service_proto_msgTypes[7]
+	mi := &file_users_users_service_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -415,7 +459,7 @@ func (x *ResendOTPRequest) String() string {
 func (*ResendOTPRequest) ProtoMessage() {}
 
 func (x *ResendOTPRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[7]
+	mi := &file_users_users_service_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -428,7 +472,7 @@ func (x *ResendOTPRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResendOTPRequest.ProtoReflect.Descriptor instead.
 func (*ResendOTPRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{7}
+	return file_users_users_service_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ResendOTPRequest) GetEmail() string {
@@ -453,7 +497,7 @@ type LogoutRequest struct {
 
 func (x *LogoutRequest) Reset() {
 	*x = LogoutRequest{}
-	mi := &file_users_users_service_proto_msgTypes[8]
+	mi := &file_users_users_service_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -465,7 +509,7 @@ func (x *LogoutRequest) String() string {
 func (*LogoutRequest) ProtoMessage() {}
 
 func (x *LogoutRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[8]
+	mi := &file_users_users_service_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -478,7 +522,7 @@ func (x *LogoutRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogoutRequest.ProtoReflect.Descriptor instead.
 func (*LogoutRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{8}
+	return file_users_users_service_proto_rawDescGZIP(), []int{9}
 }
 
 type ForgotPasswordRequest struct {
@@ -490,7 +534,7 @@ type ForgotPasswordRequest struct {
 
 func (x *ForgotPasswordRequest) Reset() {
 	*x = ForgotPasswordRequest{}
-	mi := &file_users_users_service_proto_msgTypes[9]
+	mi := &file_users_users_service_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -502,7 +546,7 @@ func (x *ForgotPasswordRequest) String() string {
 func (*ForgotPasswordRequest) ProtoMessage() {}
 
 func (x *ForgotPasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[9]
+	mi := &file_users_users_service_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -515,7 +559,7 @@ func (x *ForgotPasswordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ForgotPasswordRequest.ProtoReflect.Descriptor instead.
 func (*ForgotPasswordRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{9}
+	return file_users_users_service_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ForgotPasswordRequest) GetEmail() string {
@@ -534,7 +578,7 @@ type ValidateResetTokenRequest struct {
 
 func (x *ValidateResetTokenRequest) Reset() {
 	*x = ValidateResetTokenRequest{}
-	mi := &file_users_users_service_proto_msgTypes[10]
+	mi := &file_users_users_service_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -546,7 +590,7 @@ func (x *ValidateResetTokenRequest) String() string {
 func (*ValidateResetTokenRequest) ProtoMessage() {}
 
 func (x *ValidateResetTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[10]
+	mi := &file_users_users_service_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -559,7 +603,7 @@ func (x *ValidateResetTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateResetTokenRequest.ProtoReflect.Descriptor instead.
 func (*ValidateResetTokenRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{10}
+	return file_users_users_service_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ValidateResetTokenRequest) GetToken() string {
@@ -580,7 +624,7 @@ type ResetPasswordRequest struct {
 
 func (x *ResetPasswordRequest) Reset() {
 	*x = ResetPasswordRequest{}
-	mi := &file_users_users_service_proto_msgTypes[11]
+	mi := &file_users_users_service_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -592,7 +636,7 @@ func (x *ResetPasswordRequest) String() string {
 func (*ResetPasswordRequest) ProtoMessage() {}
 
 func (x *ResetPasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[11]
+	mi := &file_users_users_service_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -605,7 +649,7 @@ func (x *ResetPasswordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResetPasswordRequest.ProtoReflect.Descriptor instead.
 func (*ResetPasswordRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{11}
+	return file_users_users_service_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ResetPasswordRequest) GetToken() string {
@@ -639,7 +683,7 @@ type ChangeExpiredPasswordRequest struct {
 
 func (x *ChangeExpiredPasswordRequest) Reset() {
 	*x = ChangeExpiredPasswordRequest{}
-	mi := &file_users_users_service_proto_msgTypes[12]
+	mi := &file_users_users_service_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -651,7 +695,7 @@ func (x *ChangeExpiredPasswordRequest) String() string {
 func (*ChangeExpiredPasswordRequest) ProtoMessage() {}
 
 func (x *ChangeExpiredPasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[12]
+	mi := &file_users_users_service_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -664,7 +708,7 @@ func (x *ChangeExpiredPasswordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChangeExpiredPasswordRequest.ProtoReflect.Descriptor instead.
 func (*ChangeExpiredPasswordRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{12}
+	return file_users_users_service_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ChangeExpiredPasswordRequest) GetPassword() string {
@@ -692,7 +736,7 @@ type ChangePasswordRequest struct {
 
 func (x *ChangePasswordRequest) Reset() {
 	*x = ChangePasswordRequest{}
-	mi := &file_users_users_service_proto_msgTypes[13]
+	mi := &file_users_users_service_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -704,7 +748,7 @@ func (x *ChangePasswordRequest) String() string {
 func (*ChangePasswordRequest) ProtoMessage() {}
 
 func (x *ChangePasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[13]
+	mi := &file_users_users_service_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -717,7 +761,7 @@ func (x *ChangePasswordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChangePasswordRequest.ProtoReflect.Descriptor instead.
 func (*ChangePasswordRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{13}
+	return file_users_users_service_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ChangePasswordRequest) GetCurrentPassword() string {
@@ -749,7 +793,7 @@ type GetLimitsRequest struct {
 
 func (x *GetLimitsRequest) Reset() {
 	*x = GetLimitsRequest{}
-	mi := &file_users_users_service_proto_msgTypes[14]
+	mi := &file_users_users_service_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -761,7 +805,7 @@ func (x *GetLimitsRequest) String() string {
 func (*GetLimitsRequest) ProtoMessage() {}
 
 func (x *GetLimitsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[14]
+	mi := &file_users_users_service_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -774,7 +818,7 @@ func (x *GetLimitsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLimitsRequest.ProtoReflect.Descriptor instead.
 func (*GetLimitsRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{14}
+	return file_users_users_service_proto_rawDescGZIP(), []int{15}
 }
 
 type CreateQuotaRequestRequest struct {
@@ -786,7 +830,7 @@ type CreateQuotaRequestRequest struct {
 
 func (x *CreateQuotaRequestRequest) Reset() {
 	*x = CreateQuotaRequestRequest{}
-	mi := &file_users_users_service_proto_msgTypes[15]
+	mi := &file_users_users_service_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -798,7 +842,7 @@ func (x *CreateQuotaRequestRequest) String() string {
 func (*CreateQuotaRequestRequest) ProtoMessage() {}
 
 func (x *CreateQuotaRequestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[15]
+	mi := &file_users_users_service_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -811,7 +855,7 @@ func (x *CreateQuotaRequestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateQuotaRequestRequest.ProtoReflect.Descriptor instead.
 func (*CreateQuotaRequestRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{15}
+	return file_users_users_service_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *CreateQuotaRequestRequest) GetRequestedQuotaBytes() int64 {
@@ -829,7 +873,7 @@ type ListMyQuotaRequestsRequest struct {
 
 func (x *ListMyQuotaRequestsRequest) Reset() {
 	*x = ListMyQuotaRequestsRequest{}
-	mi := &file_users_users_service_proto_msgTypes[16]
+	mi := &file_users_users_service_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -841,7 +885,7 @@ func (x *ListMyQuotaRequestsRequest) String() string {
 func (*ListMyQuotaRequestsRequest) ProtoMessage() {}
 
 func (x *ListMyQuotaRequestsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[16]
+	mi := &file_users_users_service_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -854,7 +898,7 @@ func (x *ListMyQuotaRequestsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMyQuotaRequestsRequest.ProtoReflect.Descriptor instead.
 func (*ListMyQuotaRequestsRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{16}
+	return file_users_users_service_proto_rawDescGZIP(), []int{17}
 }
 
 type ListQuotaRequestsRequest struct {
@@ -866,7 +910,7 @@ type ListQuotaRequestsRequest struct {
 
 func (x *ListQuotaRequestsRequest) Reset() {
 	*x = ListQuotaRequestsRequest{}
-	mi := &file_users_users_service_proto_msgTypes[17]
+	mi := &file_users_users_service_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -878,7 +922,7 @@ func (x *ListQuotaRequestsRequest) String() string {
 func (*ListQuotaRequestsRequest) ProtoMessage() {}
 
 func (x *ListQuotaRequestsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[17]
+	mi := &file_users_users_service_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -891,7 +935,7 @@ func (x *ListQuotaRequestsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListQuotaRequestsRequest.ProtoReflect.Descriptor instead.
 func (*ListQuotaRequestsRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{17}
+	return file_users_users_service_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ListQuotaRequestsRequest) GetStatus() string {
@@ -910,7 +954,7 @@ type ResolveQuotaRequestRequest struct {
 
 func (x *ResolveQuotaRequestRequest) Reset() {
 	*x = ResolveQuotaRequestRequest{}
-	mi := &file_users_users_service_proto_msgTypes[18]
+	mi := &file_users_users_service_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -922,7 +966,7 @@ func (x *ResolveQuotaRequestRequest) String() string {
 func (*ResolveQuotaRequestRequest) ProtoMessage() {}
 
 func (x *ResolveQuotaRequestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[18]
+	mi := &file_users_users_service_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -935,7 +979,7 @@ func (x *ResolveQuotaRequestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveQuotaRequestRequest.ProtoReflect.Descriptor instead.
 func (*ResolveQuotaRequestRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{18}
+	return file_users_users_service_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ResolveQuotaRequestRequest) GetRequestId() string {
@@ -954,7 +998,7 @@ type MagicLinkRequest struct {
 
 func (x *MagicLinkRequest) Reset() {
 	*x = MagicLinkRequest{}
-	mi := &file_users_users_service_proto_msgTypes[19]
+	mi := &file_users_users_service_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -966,7 +1010,7 @@ func (x *MagicLinkRequest) String() string {
 func (*MagicLinkRequest) ProtoMessage() {}
 
 func (x *MagicLinkRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[19]
+	mi := &file_users_users_service_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -979,7 +1023,7 @@ func (x *MagicLinkRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MagicLinkRequest.ProtoReflect.Descriptor instead.
 func (*MagicLinkRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{19}
+	return file_users_users_service_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *MagicLinkRequest) GetEmail() string {
@@ -998,7 +1042,7 @@ type MagicLinkLoginRequest struct {
 
 func (x *MagicLinkLoginRequest) Reset() {
 	*x = MagicLinkLoginRequest{}
-	mi := &file_users_users_service_proto_msgTypes[20]
+	mi := &file_users_users_service_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1010,7 +1054,7 @@ func (x *MagicLinkLoginRequest) String() string {
 func (*MagicLinkLoginRequest) ProtoMessage() {}
 
 func (x *MagicLinkLoginRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[20]
+	mi := &file_users_users_service_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1023,7 +1067,7 @@ func (x *MagicLinkLoginRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MagicLinkLoginRequest.ProtoReflect.Descriptor instead.
 func (*MagicLinkLoginRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{20}
+	return file_users_users_service_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *MagicLinkLoginRequest) GetToken() string {
@@ -1041,7 +1085,7 @@ type ListUsersRequest struct {
 
 func (x *ListUsersRequest) Reset() {
 	*x = ListUsersRequest{}
-	mi := &file_users_users_service_proto_msgTypes[21]
+	mi := &file_users_users_service_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1053,7 +1097,7 @@ func (x *ListUsersRequest) String() string {
 func (*ListUsersRequest) ProtoMessage() {}
 
 func (x *ListUsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[21]
+	mi := &file_users_users_service_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1066,7 +1110,7 @@ func (x *ListUsersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUsersRequest.ProtoReflect.Descriptor instead.
 func (*ListUsersRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{21}
+	return file_users_users_service_proto_rawDescGZIP(), []int{22}
 }
 
 type UpdateUserQuotaRequest struct {
@@ -1079,7 +1123,7 @@ type UpdateUserQuotaRequest struct {
 
 func (x *UpdateUserQuotaRequest) Reset() {
 	*x = UpdateUserQuotaRequest{}
-	mi := &file_users_users_service_proto_msgTypes[22]
+	mi := &file_users_users_service_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1091,7 +1135,7 @@ func (x *UpdateUserQuotaRequest) String() string {
 func (*UpdateUserQuotaRequest) ProtoMessage() {}
 
 func (x *UpdateUserQuotaRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[22]
+	mi := &file_users_users_service_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1104,7 +1148,7 @@ func (x *UpdateUserQuotaRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateUserQuotaRequest.ProtoReflect.Descriptor instead.
 func (*UpdateUserQuotaRequest) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{22}
+	return file_users_users_service_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *UpdateUserQuotaRequest) GetUserId() string {
@@ -1131,7 +1175,7 @@ type MessageResponse struct {
 
 func (x *MessageResponse) Reset() {
 	*x = MessageResponse{}
-	mi := &file_users_users_service_proto_msgTypes[23]
+	mi := &file_users_users_service_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1143,7 +1187,7 @@ func (x *MessageResponse) String() string {
 func (*MessageResponse) ProtoMessage() {}
 
 func (x *MessageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[23]
+	mi := &file_users_users_service_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1156,7 +1200,7 @@ func (x *MessageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MessageResponse.ProtoReflect.Descriptor instead.
 func (*MessageResponse) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{23}
+	return file_users_users_service_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *MessageResponse) GetMessage() string {
@@ -1179,7 +1223,7 @@ type UserInfo struct {
 
 func (x *UserInfo) Reset() {
 	*x = UserInfo{}
-	mi := &file_users_users_service_proto_msgTypes[24]
+	mi := &file_users_users_service_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1191,7 +1235,7 @@ func (x *UserInfo) String() string {
 func (*UserInfo) ProtoMessage() {}
 
 func (x *UserInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[24]
+	mi := &file_users_users_service_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1204,7 +1248,7 @@ func (x *UserInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserInfo.ProtoReflect.Descriptor instead.
 func (*UserInfo) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{24}
+	return file_users_users_service_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *UserInfo) GetId() string {
@@ -1242,6 +1286,74 @@ func (x *UserInfo) GetRole() string {
 	return ""
 }
 
+type DirectoryUser struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Email         string                 `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
+	FirstName     string                 `protobuf:"bytes,3,opt,name=first_name,json=firstName,proto3" json:"first_name,omitempty"`
+	LastName      string                 `protobuf:"bytes,4,opt,name=last_name,json=lastName,proto3" json:"last_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DirectoryUser) Reset() {
+	*x = DirectoryUser{}
+	mi := &file_users_users_service_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DirectoryUser) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DirectoryUser) ProtoMessage() {}
+
+func (x *DirectoryUser) ProtoReflect() protoreflect.Message {
+	mi := &file_users_users_service_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DirectoryUser.ProtoReflect.Descriptor instead.
+func (*DirectoryUser) Descriptor() ([]byte, []int) {
+	return file_users_users_service_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *DirectoryUser) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *DirectoryUser) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *DirectoryUser) GetFirstName() string {
+	if x != nil {
+		return x.FirstName
+	}
+	return ""
+}
+
+func (x *DirectoryUser) GetLastName() string {
+	if x != nil {
+		return x.LastName
+	}
+	return ""
+}
+
 type AdminUserInfo struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	Id                string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -1258,7 +1370,7 @@ type AdminUserInfo struct {
 
 func (x *AdminUserInfo) Reset() {
 	*x = AdminUserInfo{}
-	mi := &file_users_users_service_proto_msgTypes[25]
+	mi := &file_users_users_service_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1270,7 +1382,7 @@ func (x *AdminUserInfo) String() string {
 func (*AdminUserInfo) ProtoMessage() {}
 
 func (x *AdminUserInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[25]
+	mi := &file_users_users_service_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1283,7 +1395,7 @@ func (x *AdminUserInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdminUserInfo.ProtoReflect.Descriptor instead.
 func (*AdminUserInfo) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{25}
+	return file_users_users_service_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *AdminUserInfo) GetId() string {
@@ -1351,7 +1463,7 @@ type ListUsersResponse struct {
 
 func (x *ListUsersResponse) Reset() {
 	*x = ListUsersResponse{}
-	mi := &file_users_users_service_proto_msgTypes[26]
+	mi := &file_users_users_service_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1363,7 +1475,7 @@ func (x *ListUsersResponse) String() string {
 func (*ListUsersResponse) ProtoMessage() {}
 
 func (x *ListUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[26]
+	mi := &file_users_users_service_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1376,7 +1488,7 @@ func (x *ListUsersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUsersResponse.ProtoReflect.Descriptor instead.
 func (*ListUsersResponse) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{26}
+	return file_users_users_service_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ListUsersResponse) GetUsers() []*AdminUserInfo {
@@ -1399,7 +1511,7 @@ type LimitsResponse struct {
 
 func (x *LimitsResponse) Reset() {
 	*x = LimitsResponse{}
-	mi := &file_users_users_service_proto_msgTypes[27]
+	mi := &file_users_users_service_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1411,7 +1523,7 @@ func (x *LimitsResponse) String() string {
 func (*LimitsResponse) ProtoMessage() {}
 
 func (x *LimitsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[27]
+	mi := &file_users_users_service_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1424,7 +1536,7 @@ func (x *LimitsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LimitsResponse.ProtoReflect.Descriptor instead.
 func (*LimitsResponse) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{27}
+	return file_users_users_service_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *LimitsResponse) GetMinQuotaBytes() int64 {
@@ -1479,7 +1591,7 @@ type QuotaRequestInfo struct {
 
 func (x *QuotaRequestInfo) Reset() {
 	*x = QuotaRequestInfo{}
-	mi := &file_users_users_service_proto_msgTypes[28]
+	mi := &file_users_users_service_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1491,7 +1603,7 @@ func (x *QuotaRequestInfo) String() string {
 func (*QuotaRequestInfo) ProtoMessage() {}
 
 func (x *QuotaRequestInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[28]
+	mi := &file_users_users_service_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1504,7 +1616,7 @@ func (x *QuotaRequestInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuotaRequestInfo.ProtoReflect.Descriptor instead.
 func (*QuotaRequestInfo) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{28}
+	return file_users_users_service_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *QuotaRequestInfo) GetId() string {
@@ -1600,7 +1712,7 @@ type ListQuotaRequestsResponse struct {
 
 func (x *ListQuotaRequestsResponse) Reset() {
 	*x = ListQuotaRequestsResponse{}
-	mi := &file_users_users_service_proto_msgTypes[29]
+	mi := &file_users_users_service_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1612,7 +1724,7 @@ func (x *ListQuotaRequestsResponse) String() string {
 func (*ListQuotaRequestsResponse) ProtoMessage() {}
 
 func (x *ListQuotaRequestsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[29]
+	mi := &file_users_users_service_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1625,7 +1737,7 @@ func (x *ListQuotaRequestsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListQuotaRequestsResponse.ProtoReflect.Descriptor instead.
 func (*ListQuotaRequestsResponse) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{29}
+	return file_users_users_service_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ListQuotaRequestsResponse) GetRequests() []*QuotaRequestInfo {
@@ -1649,7 +1761,7 @@ type QuotaResponse struct {
 
 func (x *QuotaResponse) Reset() {
 	*x = QuotaResponse{}
-	mi := &file_users_users_service_proto_msgTypes[30]
+	mi := &file_users_users_service_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1661,7 +1773,7 @@ func (x *QuotaResponse) String() string {
 func (*QuotaResponse) ProtoMessage() {}
 
 func (x *QuotaResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[30]
+	mi := &file_users_users_service_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1674,7 +1786,7 @@ func (x *QuotaResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuotaResponse.ProtoReflect.Descriptor instead.
 func (*QuotaResponse) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{30}
+	return file_users_users_service_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *QuotaResponse) GetAllowed() bool {
@@ -1721,7 +1833,7 @@ type AuthResponse struct {
 
 func (x *AuthResponse) Reset() {
 	*x = AuthResponse{}
-	mi := &file_users_users_service_proto_msgTypes[31]
+	mi := &file_users_users_service_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1733,7 +1845,7 @@ func (x *AuthResponse) String() string {
 func (*AuthResponse) ProtoMessage() {}
 
 func (x *AuthResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_users_users_service_proto_msgTypes[31]
+	mi := &file_users_users_service_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1746,7 +1858,7 @@ func (x *AuthResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthResponse.ProtoReflect.Descriptor instead.
 func (*AuthResponse) Descriptor() ([]byte, []int) {
-	return file_users_users_service_proto_rawDescGZIP(), []int{31}
+	return file_users_users_service_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *AuthResponse) GetMessage() string {
@@ -1781,7 +1893,9 @@ var File_users_users_service_proto protoreflect.FileDescriptor
 
 const file_users_users_service_proto_rawDesc = "" +
 	"\n" +
-	"\x19users/users_service.proto\x12\x05users\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x11\n" +
+	"\x19users/users_service.proto\x12\x05users\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\".\n" +
+	"\x16FindUserByEmailRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\"\x11\n" +
 	"\x0fGetQuotaRequest\"4\n" +
 	"\x13ReserveQuotaRequest\x12\x1d\n" +
 	"\n" +
@@ -1849,7 +1963,13 @@ const file_users_users_service_proto_rawDesc = "" +
 	"\n" +
 	"first_name\x18\x03 \x01(\tR\tfirstName\x12\x1b\n" +
 	"\tlast_name\x18\x04 \x01(\tR\blastName\x12\x12\n" +
-	"\x04role\x18\x05 \x01(\tR\x04role\"\x84\x02\n" +
+	"\x04role\x18\x05 \x01(\tR\x04role\"q\n" +
+	"\rDirectoryUser\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
+	"\x05email\x18\x02 \x01(\tR\x05email\x12\x1d\n" +
+	"\n" +
+	"first_name\x18\x03 \x01(\tR\tfirstName\x12\x1b\n" +
+	"\tlast_name\x18\x04 \x01(\tR\blastName\"\x84\x02\n" +
 	"\rAdminUserInfo\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12\x1d\n" +
@@ -1925,7 +2045,9 @@ const file_users_users_service_proto_rawDesc = "" +
 	"\fQuotaService\x128\n" +
 	"\bGetQuota\x12\x16.users.GetQuotaRequest\x1a\x14.users.QuotaResponse\x12@\n" +
 	"\fReserveQuota\x12\x1a.users.ReserveQuotaRequest\x1a\x14.users.QuotaResponse\x12@\n" +
-	"\fReleaseQuota\x12\x1a.users.ReleaseQuotaRequest\x1a\x14.users.QuotaResponseB\x1cZ\x1astashr/proto/users;userspbb\x06proto3"
+	"\fReleaseQuota\x12\x1a.users.ReleaseQuotaRequest\x1a\x14.users.QuotaResponse2^\n" +
+	"\x14UserDirectoryService\x12F\n" +
+	"\x0fFindUserByEmail\x12\x1d.users.FindUserByEmailRequest\x1a\x14.users.DirectoryUserB\x1cZ\x1astashr/proto/users;userspbb\x06proto3"
 
 var (
 	file_users_users_service_proto_rawDescOnce sync.Once
@@ -1939,98 +2061,102 @@ func file_users_users_service_proto_rawDescGZIP() []byte {
 	return file_users_users_service_proto_rawDescData
 }
 
-var file_users_users_service_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
+var file_users_users_service_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
 var file_users_users_service_proto_goTypes = []any{
-	(*GetQuotaRequest)(nil),              // 0: users.GetQuotaRequest
-	(*ReserveQuotaRequest)(nil),          // 1: users.ReserveQuotaRequest
-	(*ReleaseQuotaRequest)(nil),          // 2: users.ReleaseQuotaRequest
-	(*RegisterRequest)(nil),              // 3: users.RegisterRequest
-	(*VerifyEmailRequest)(nil),           // 4: users.VerifyEmailRequest
-	(*LoginRequest)(nil),                 // 5: users.LoginRequest
-	(*VerifyOTPRequest)(nil),             // 6: users.VerifyOTPRequest
-	(*ResendOTPRequest)(nil),             // 7: users.ResendOTPRequest
-	(*LogoutRequest)(nil),                // 8: users.LogoutRequest
-	(*ForgotPasswordRequest)(nil),        // 9: users.ForgotPasswordRequest
-	(*ValidateResetTokenRequest)(nil),    // 10: users.ValidateResetTokenRequest
-	(*ResetPasswordRequest)(nil),         // 11: users.ResetPasswordRequest
-	(*ChangeExpiredPasswordRequest)(nil), // 12: users.ChangeExpiredPasswordRequest
-	(*ChangePasswordRequest)(nil),        // 13: users.ChangePasswordRequest
-	(*GetLimitsRequest)(nil),             // 14: users.GetLimitsRequest
-	(*CreateQuotaRequestRequest)(nil),    // 15: users.CreateQuotaRequestRequest
-	(*ListMyQuotaRequestsRequest)(nil),   // 16: users.ListMyQuotaRequestsRequest
-	(*ListQuotaRequestsRequest)(nil),     // 17: users.ListQuotaRequestsRequest
-	(*ResolveQuotaRequestRequest)(nil),   // 18: users.ResolveQuotaRequestRequest
-	(*MagicLinkRequest)(nil),             // 19: users.MagicLinkRequest
-	(*MagicLinkLoginRequest)(nil),        // 20: users.MagicLinkLoginRequest
-	(*ListUsersRequest)(nil),             // 21: users.ListUsersRequest
-	(*UpdateUserQuotaRequest)(nil),       // 22: users.UpdateUserQuotaRequest
-	(*MessageResponse)(nil),              // 23: users.MessageResponse
-	(*UserInfo)(nil),                     // 24: users.UserInfo
-	(*AdminUserInfo)(nil),                // 25: users.AdminUserInfo
-	(*ListUsersResponse)(nil),            // 26: users.ListUsersResponse
-	(*LimitsResponse)(nil),               // 27: users.LimitsResponse
-	(*QuotaRequestInfo)(nil),             // 28: users.QuotaRequestInfo
-	(*ListQuotaRequestsResponse)(nil),    // 29: users.ListQuotaRequestsResponse
-	(*QuotaResponse)(nil),                // 30: users.QuotaResponse
-	(*AuthResponse)(nil),                 // 31: users.AuthResponse
-	(*timestamppb.Timestamp)(nil),        // 32: google.protobuf.Timestamp
+	(*FindUserByEmailRequest)(nil),       // 0: users.FindUserByEmailRequest
+	(*GetQuotaRequest)(nil),              // 1: users.GetQuotaRequest
+	(*ReserveQuotaRequest)(nil),          // 2: users.ReserveQuotaRequest
+	(*ReleaseQuotaRequest)(nil),          // 3: users.ReleaseQuotaRequest
+	(*RegisterRequest)(nil),              // 4: users.RegisterRequest
+	(*VerifyEmailRequest)(nil),           // 5: users.VerifyEmailRequest
+	(*LoginRequest)(nil),                 // 6: users.LoginRequest
+	(*VerifyOTPRequest)(nil),             // 7: users.VerifyOTPRequest
+	(*ResendOTPRequest)(nil),             // 8: users.ResendOTPRequest
+	(*LogoutRequest)(nil),                // 9: users.LogoutRequest
+	(*ForgotPasswordRequest)(nil),        // 10: users.ForgotPasswordRequest
+	(*ValidateResetTokenRequest)(nil),    // 11: users.ValidateResetTokenRequest
+	(*ResetPasswordRequest)(nil),         // 12: users.ResetPasswordRequest
+	(*ChangeExpiredPasswordRequest)(nil), // 13: users.ChangeExpiredPasswordRequest
+	(*ChangePasswordRequest)(nil),        // 14: users.ChangePasswordRequest
+	(*GetLimitsRequest)(nil),             // 15: users.GetLimitsRequest
+	(*CreateQuotaRequestRequest)(nil),    // 16: users.CreateQuotaRequestRequest
+	(*ListMyQuotaRequestsRequest)(nil),   // 17: users.ListMyQuotaRequestsRequest
+	(*ListQuotaRequestsRequest)(nil),     // 18: users.ListQuotaRequestsRequest
+	(*ResolveQuotaRequestRequest)(nil),   // 19: users.ResolveQuotaRequestRequest
+	(*MagicLinkRequest)(nil),             // 20: users.MagicLinkRequest
+	(*MagicLinkLoginRequest)(nil),        // 21: users.MagicLinkLoginRequest
+	(*ListUsersRequest)(nil),             // 22: users.ListUsersRequest
+	(*UpdateUserQuotaRequest)(nil),       // 23: users.UpdateUserQuotaRequest
+	(*MessageResponse)(nil),              // 24: users.MessageResponse
+	(*UserInfo)(nil),                     // 25: users.UserInfo
+	(*DirectoryUser)(nil),                // 26: users.DirectoryUser
+	(*AdminUserInfo)(nil),                // 27: users.AdminUserInfo
+	(*ListUsersResponse)(nil),            // 28: users.ListUsersResponse
+	(*LimitsResponse)(nil),               // 29: users.LimitsResponse
+	(*QuotaRequestInfo)(nil),             // 30: users.QuotaRequestInfo
+	(*ListQuotaRequestsResponse)(nil),    // 31: users.ListQuotaRequestsResponse
+	(*QuotaResponse)(nil),                // 32: users.QuotaResponse
+	(*AuthResponse)(nil),                 // 33: users.AuthResponse
+	(*timestamppb.Timestamp)(nil),        // 34: google.protobuf.Timestamp
 }
 var file_users_users_service_proto_depIdxs = []int32{
-	25, // 0: users.ListUsersResponse.users:type_name -> users.AdminUserInfo
-	32, // 1: users.QuotaRequestInfo.created_at:type_name -> google.protobuf.Timestamp
-	32, // 2: users.QuotaRequestInfo.resolved_at:type_name -> google.protobuf.Timestamp
-	28, // 3: users.ListQuotaRequestsResponse.requests:type_name -> users.QuotaRequestInfo
-	24, // 4: users.AuthResponse.user:type_name -> users.UserInfo
-	3,  // 5: users.UsersService.Register:input_type -> users.RegisterRequest
-	4,  // 6: users.UsersService.VerifyEmail:input_type -> users.VerifyEmailRequest
-	5,  // 7: users.UsersService.Login:input_type -> users.LoginRequest
-	6,  // 8: users.UsersService.VerifyOTP:input_type -> users.VerifyOTPRequest
-	7,  // 9: users.UsersService.ResendOTP:input_type -> users.ResendOTPRequest
-	8,  // 10: users.UsersService.Logout:input_type -> users.LogoutRequest
-	9,  // 11: users.UsersService.ForgotPassword:input_type -> users.ForgotPasswordRequest
-	10, // 12: users.UsersService.ValidateResetToken:input_type -> users.ValidateResetTokenRequest
-	11, // 13: users.UsersService.ResetPassword:input_type -> users.ResetPasswordRequest
-	12, // 14: users.UsersService.ChangeExpiredPassword:input_type -> users.ChangeExpiredPasswordRequest
-	13, // 15: users.UsersService.ChangePassword:input_type -> users.ChangePasswordRequest
-	14, // 16: users.UsersService.GetLimits:input_type -> users.GetLimitsRequest
-	19, // 17: users.UsersService.RequestMagicLink:input_type -> users.MagicLinkRequest
-	20, // 18: users.UsersService.MagicLinkLogin:input_type -> users.MagicLinkLoginRequest
-	21, // 19: users.UsersService.ListUsers:input_type -> users.ListUsersRequest
-	22, // 20: users.UsersService.UpdateUserQuota:input_type -> users.UpdateUserQuotaRequest
-	15, // 21: users.QuotaRequestService.CreateQuotaRequest:input_type -> users.CreateQuotaRequestRequest
-	16, // 22: users.QuotaRequestService.ListMyQuotaRequests:input_type -> users.ListMyQuotaRequestsRequest
-	17, // 23: users.QuotaRequestService.ListQuotaRequests:input_type -> users.ListQuotaRequestsRequest
-	18, // 24: users.QuotaRequestService.ApproveQuotaRequest:input_type -> users.ResolveQuotaRequestRequest
-	18, // 25: users.QuotaRequestService.RejectQuotaRequest:input_type -> users.ResolveQuotaRequestRequest
-	0,  // 26: users.QuotaService.GetQuota:input_type -> users.GetQuotaRequest
-	1,  // 27: users.QuotaService.ReserveQuota:input_type -> users.ReserveQuotaRequest
-	2,  // 28: users.QuotaService.ReleaseQuota:input_type -> users.ReleaseQuotaRequest
-	23, // 29: users.UsersService.Register:output_type -> users.MessageResponse
-	23, // 30: users.UsersService.VerifyEmail:output_type -> users.MessageResponse
-	31, // 31: users.UsersService.Login:output_type -> users.AuthResponse
-	31, // 32: users.UsersService.VerifyOTP:output_type -> users.AuthResponse
-	23, // 33: users.UsersService.ResendOTP:output_type -> users.MessageResponse
-	23, // 34: users.UsersService.Logout:output_type -> users.MessageResponse
-	23, // 35: users.UsersService.ForgotPassword:output_type -> users.MessageResponse
-	23, // 36: users.UsersService.ValidateResetToken:output_type -> users.MessageResponse
-	23, // 37: users.UsersService.ResetPassword:output_type -> users.MessageResponse
-	23, // 38: users.UsersService.ChangeExpiredPassword:output_type -> users.MessageResponse
-	23, // 39: users.UsersService.ChangePassword:output_type -> users.MessageResponse
-	27, // 40: users.UsersService.GetLimits:output_type -> users.LimitsResponse
-	23, // 41: users.UsersService.RequestMagicLink:output_type -> users.MessageResponse
-	31, // 42: users.UsersService.MagicLinkLogin:output_type -> users.AuthResponse
-	26, // 43: users.UsersService.ListUsers:output_type -> users.ListUsersResponse
-	25, // 44: users.UsersService.UpdateUserQuota:output_type -> users.AdminUserInfo
-	28, // 45: users.QuotaRequestService.CreateQuotaRequest:output_type -> users.QuotaRequestInfo
-	29, // 46: users.QuotaRequestService.ListMyQuotaRequests:output_type -> users.ListQuotaRequestsResponse
-	29, // 47: users.QuotaRequestService.ListQuotaRequests:output_type -> users.ListQuotaRequestsResponse
-	28, // 48: users.QuotaRequestService.ApproveQuotaRequest:output_type -> users.QuotaRequestInfo
-	28, // 49: users.QuotaRequestService.RejectQuotaRequest:output_type -> users.QuotaRequestInfo
-	30, // 50: users.QuotaService.GetQuota:output_type -> users.QuotaResponse
-	30, // 51: users.QuotaService.ReserveQuota:output_type -> users.QuotaResponse
-	30, // 52: users.QuotaService.ReleaseQuota:output_type -> users.QuotaResponse
-	29, // [29:53] is the sub-list for method output_type
-	5,  // [5:29] is the sub-list for method input_type
+	27, // 0: users.ListUsersResponse.users:type_name -> users.AdminUserInfo
+	34, // 1: users.QuotaRequestInfo.created_at:type_name -> google.protobuf.Timestamp
+	34, // 2: users.QuotaRequestInfo.resolved_at:type_name -> google.protobuf.Timestamp
+	30, // 3: users.ListQuotaRequestsResponse.requests:type_name -> users.QuotaRequestInfo
+	25, // 4: users.AuthResponse.user:type_name -> users.UserInfo
+	4,  // 5: users.UsersService.Register:input_type -> users.RegisterRequest
+	5,  // 6: users.UsersService.VerifyEmail:input_type -> users.VerifyEmailRequest
+	6,  // 7: users.UsersService.Login:input_type -> users.LoginRequest
+	7,  // 8: users.UsersService.VerifyOTP:input_type -> users.VerifyOTPRequest
+	8,  // 9: users.UsersService.ResendOTP:input_type -> users.ResendOTPRequest
+	9,  // 10: users.UsersService.Logout:input_type -> users.LogoutRequest
+	10, // 11: users.UsersService.ForgotPassword:input_type -> users.ForgotPasswordRequest
+	11, // 12: users.UsersService.ValidateResetToken:input_type -> users.ValidateResetTokenRequest
+	12, // 13: users.UsersService.ResetPassword:input_type -> users.ResetPasswordRequest
+	13, // 14: users.UsersService.ChangeExpiredPassword:input_type -> users.ChangeExpiredPasswordRequest
+	14, // 15: users.UsersService.ChangePassword:input_type -> users.ChangePasswordRequest
+	15, // 16: users.UsersService.GetLimits:input_type -> users.GetLimitsRequest
+	20, // 17: users.UsersService.RequestMagicLink:input_type -> users.MagicLinkRequest
+	21, // 18: users.UsersService.MagicLinkLogin:input_type -> users.MagicLinkLoginRequest
+	22, // 19: users.UsersService.ListUsers:input_type -> users.ListUsersRequest
+	23, // 20: users.UsersService.UpdateUserQuota:input_type -> users.UpdateUserQuotaRequest
+	16, // 21: users.QuotaRequestService.CreateQuotaRequest:input_type -> users.CreateQuotaRequestRequest
+	17, // 22: users.QuotaRequestService.ListMyQuotaRequests:input_type -> users.ListMyQuotaRequestsRequest
+	18, // 23: users.QuotaRequestService.ListQuotaRequests:input_type -> users.ListQuotaRequestsRequest
+	19, // 24: users.QuotaRequestService.ApproveQuotaRequest:input_type -> users.ResolveQuotaRequestRequest
+	19, // 25: users.QuotaRequestService.RejectQuotaRequest:input_type -> users.ResolveQuotaRequestRequest
+	1,  // 26: users.QuotaService.GetQuota:input_type -> users.GetQuotaRequest
+	2,  // 27: users.QuotaService.ReserveQuota:input_type -> users.ReserveQuotaRequest
+	3,  // 28: users.QuotaService.ReleaseQuota:input_type -> users.ReleaseQuotaRequest
+	0,  // 29: users.UserDirectoryService.FindUserByEmail:input_type -> users.FindUserByEmailRequest
+	24, // 30: users.UsersService.Register:output_type -> users.MessageResponse
+	24, // 31: users.UsersService.VerifyEmail:output_type -> users.MessageResponse
+	33, // 32: users.UsersService.Login:output_type -> users.AuthResponse
+	33, // 33: users.UsersService.VerifyOTP:output_type -> users.AuthResponse
+	24, // 34: users.UsersService.ResendOTP:output_type -> users.MessageResponse
+	24, // 35: users.UsersService.Logout:output_type -> users.MessageResponse
+	24, // 36: users.UsersService.ForgotPassword:output_type -> users.MessageResponse
+	24, // 37: users.UsersService.ValidateResetToken:output_type -> users.MessageResponse
+	24, // 38: users.UsersService.ResetPassword:output_type -> users.MessageResponse
+	24, // 39: users.UsersService.ChangeExpiredPassword:output_type -> users.MessageResponse
+	24, // 40: users.UsersService.ChangePassword:output_type -> users.MessageResponse
+	29, // 41: users.UsersService.GetLimits:output_type -> users.LimitsResponse
+	24, // 42: users.UsersService.RequestMagicLink:output_type -> users.MessageResponse
+	33, // 43: users.UsersService.MagicLinkLogin:output_type -> users.AuthResponse
+	28, // 44: users.UsersService.ListUsers:output_type -> users.ListUsersResponse
+	27, // 45: users.UsersService.UpdateUserQuota:output_type -> users.AdminUserInfo
+	30, // 46: users.QuotaRequestService.CreateQuotaRequest:output_type -> users.QuotaRequestInfo
+	31, // 47: users.QuotaRequestService.ListMyQuotaRequests:output_type -> users.ListQuotaRequestsResponse
+	31, // 48: users.QuotaRequestService.ListQuotaRequests:output_type -> users.ListQuotaRequestsResponse
+	30, // 49: users.QuotaRequestService.ApproveQuotaRequest:output_type -> users.QuotaRequestInfo
+	30, // 50: users.QuotaRequestService.RejectQuotaRequest:output_type -> users.QuotaRequestInfo
+	32, // 51: users.QuotaService.GetQuota:output_type -> users.QuotaResponse
+	32, // 52: users.QuotaService.ReserveQuota:output_type -> users.QuotaResponse
+	32, // 53: users.QuotaService.ReleaseQuota:output_type -> users.QuotaResponse
+	26, // 54: users.UserDirectoryService.FindUserByEmail:output_type -> users.DirectoryUser
+	30, // [30:55] is the sub-list for method output_type
+	5,  // [5:30] is the sub-list for method input_type
 	5,  // [5:5] is the sub-list for extension type_name
 	5,  // [5:5] is the sub-list for extension extendee
 	0,  // [0:5] is the sub-list for field type_name
@@ -2047,9 +2173,9 @@ func file_users_users_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_users_users_service_proto_rawDesc), len(file_users_users_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   32,
+			NumMessages:   34,
 			NumExtensions: 0,
-			NumServices:   3,
+			NumServices:   4,
 		},
 		GoTypes:           file_users_users_service_proto_goTypes,
 		DependencyIndexes: file_users_users_service_proto_depIdxs,

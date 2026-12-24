@@ -1,13 +1,14 @@
 # System design (requirement 2.1)
 
-The system has three services behind an API gateway. Each service has its own database and does not read another
-service's data directly. The Sharing and Analytics services are not part of grade 6 and are not implemented.
+The system has four services behind an API gateway. Each service has its own database and does not read another
+service's data directly. The Analytics service is not implemented.
 
 | Service | Responsibility | Storage |
 | :--- | :--- | :--- |
 | `users-service` (Users) | Registration, login, passwords, roles, storage quota and quota requests | MongoDB, database `users_db` |
 | `storage-service` (Files) | Folders, files, file versions | MongoDB, database `storage_db`; file contents in the object store (SeaweedFS) |
 | `notifications-service` (Notifications) | Returns the notifications shown to users | Cassandra, keyspace `stashr_notifications` |
+| `sharing-service` (Sharing) | User groups and their members | Neo4j (graph database) |
 
 ## 1. Data model
 
@@ -18,6 +19,7 @@ User 1 ──── * QuotaRequest                (users_db)
 User 1 ──── * Folder 1 ──── * Folder      (storage_db; a folder can contain folders, to any depth)
 User 1 ──── * File   * ──── 0..1 Folder   (storage_db; no folder means the root, "My Drive")
 Notification                              (Cassandra; shared by all regular users)
+User ──OWNS──▶ Group ◀──MEMBER_OF── User  (Neo4j)
 ```
 
 ### users-service
@@ -101,6 +103,15 @@ Only the current version of a file is kept: a new version replaces the content.
 The table is designed around its one query: all notifications for an audience, newest first. For grade 6 it is
 filled with starter notifications when the service first starts.
 
+### sharing-service
+
+| Element | Properties | Description |
+| :--- | :--- | :--- |
+| Node `User` (`id` is unique) | `id`, `email`, `firstName`, `lastName` | Copy of the user's basic data from users-service. An owner's name is added when their group is first opened |
+| Node `Group` (`id` is unique) | `id` (UUID), `name`, `createdAt` | A user group. Names do not have to be unique |
+| Relationship `(User)-[:OWNS]->(Group)` | | Exactly one per group |
+| Relationship `(User)-[:MEMBER_OF]->(Group)` | `addedAt` | At most one per user and group |
+
 ## 2. Communication between services
 
 ```
@@ -114,19 +125,23 @@ Browser ──REST/HTTPS──▶ nginx ──REST/HTTPS──▶ api-gateway
                           (Mailpit)                  (S3 API)
 ```
 
+`sharing-service` is called by the gateway in the same way. It calls `users-service` over gRPC and stores its data in
+Neo4j.
+
 | From → to | Style | Used for |
 | :--- | :--- | :--- |
 | Browser → nginx → API gateway | Synchronous, REST (JSON) over HTTPS; uploads are multipart | Everything the client app does |
-| API gateway → the three services | Synchronous, gRPC; uploads are a client stream | The gateway translates REST into gRPC calls |
+| API gateway → the four services | Synchronous, gRPC; uploads are a client stream | The gateway translates REST into gRPC calls |
 | storage-service → users-service | Synchronous, gRPC (`GetQuota`, `ReserveQuota`, `ReleaseQuota`) | Quota is reserved **before** a file is saved. If users-service is unreachable, the upload is refused |
+| sharing-service → users-service | Synchronous, gRPC (`FindUserByEmail`) | Finds the user when a group owner adds a member, and the name of a group's owner. If users-service is unreachable, nobody is added; the owner is shown by email |
 | storage-service → object store | Synchronous, S3 API over HTTP | Saving, reading and deleting file contents |
 | users-service → mail server | SMTP, sent in the background so the user does not wait | Confirmation, login code, reset and magic link emails |
-| Services → databases | MongoDB protocol and Cassandra (CQL) | Each service uses only its own database |
+| Services → databases | MongoDB protocol, Cassandra (CQL) and Neo4j (Bolt, Cypher) | Each service uses only its own database |
 
 - HTTPS protects the client side. Between the services plain gRPC is used instead of HTTPS, as agreed with the
   professor.
-- For signed-in requests the user's session token (JWT) is passed along with the gRPC call, including the call from
-  storage-service to users-service, and the receiving service checks it.
+- For signed-in requests the user's session token (JWT) is passed along with the gRPC call, including the calls from
+  storage-service and sharing-service to users-service, and the receiving service checks it.
 - There is no asynchronous messaging between services yet; it is required from grade 8.
 - The API contracts are the `.proto` files in [`proto/`](../proto/README.md).
 
@@ -141,6 +156,6 @@ If one service is down, the others keep working. The gRPC client shared by the s
 | Request timeout | Every call has a deadline; quota calls from storage-service have a shorter one |
 | Retry | Read-only calls are repeated when a service is unavailable; calls that change data are not |
 | Circuit breaker | After several unanswered calls in a row, calls to that service fail at once. After a wait, one trial call decides whether it closes again. An error sent by a working service does not count. Uploads are streams and are not covered |
-| Fallback | Notifications: a "temporarily unavailable" note instead of an error. Upload without users-service: refused, nothing is saved. Other calls: a readable error message |
+| Fallback | Notifications: a "temporarily unavailable" note instead of an error. Upload without users-service: refused, nothing is saved. Adding a group member without users-service: refused, the rest of Groups works. Other calls: a readable error message |
 | Response timeout | The gateway answers `504` when `response_timeout` expires |
 | Giving up | The deadline is passed on with every gRPC call. When it expires, the called service's context is cancelled, which stops its database and object store operations. Cleanup after a failed upload and background emails still finish |
